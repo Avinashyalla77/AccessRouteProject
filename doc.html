@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AccessRoute — Project Documentation</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 20mm;
+        }
+        body {
+            font-family: 'Segoe UI', -apple-system, system-ui, Roboto, sans-serif;
+            color: #1E293B;
+            line-height: 1.55;
+            font-size: 11pt;
+            background: #fff;
+            margin: 0;
+            padding: 0;
+        }
+        h1 {
+            color: #1E40AF;
+            font-size: 22pt;
+            margin-bottom: 4px;
+            border-bottom: 2px solid #2563EB;
+            padding-bottom: 8px;
+        }
+        .subtitle {
+            font-size: 12pt;
+            color: #64748B;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        .badge-bar {
+            margin-bottom: 24px;
+        }
+        .badge {
+            background: #EFF6FF;
+            border: 1px solid #BFDBFE;
+            color: #1D4ED8;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 9pt;
+            font-weight: 700;
+            margin-right: 6px;
+            display: inline-block;
+        }
+        h2 {
+            color: #0F172A;
+            font-size: 14pt;
+            margin-top: 24px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #E2E8F0;
+            padding-bottom: 4px;
+            page-break-after: avoid;
+        }
+        h3 {
+            color: #1E3A8A;
+            font-size: 11.5pt;
+            margin-top: 16px;
+            margin-bottom: 6px;
+            page-break-after: avoid;
+        }
+        p, li {
+            font-size: 10pt;
+            color: #334155;
+        }
+        ul, ol {
+            margin-top: 4px;
+            margin-bottom: 12px;
+            padding-left: 20px;
+        }
+        li {
+            margin-bottom: 4px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0;
+            font-size: 9.5pt;
+            page-break-inside: avoid;
+        }
+        th, td {
+            border: 1px solid #CBD5E1;
+            padding: 8px 10px;
+            text-align: left;
+        }
+        th {
+            background: #F1F5F9;
+            color: #0F172A;
+            font-weight: 700;
+        }
+        tr:nth-child(even) {
+            background: #F8FAFC;
+        }
+        .highlight-box {
+            background: #F0FDF4;
+            border-left: 4px solid #16A34A;
+            padding: 12px 14px;
+            margin: 14px 0;
+            border-radius: 4px;
+        }
+        .highlight-box.danger {
+            background: #FEF2F2;
+            border-left-color: #DC2626;
+        }
+        .code-pill {
+            background: #F1F5F9;
+            border: 1px solid #E2E8F0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: Consolas, monospace;
+            font-size: 9pt;
+            color: #2563EB;
+        }
+        .footer {
+            margin-top: 40px;
+            padding-top: 10px;
+            border-top: 1px solid #E2E8F0;
+            font-size: 8.5pt;
+            color: #94A3B8;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>AccessRoute — Project Documentation</h1>
+    <p class="subtitle">Accessible Routes That React to Real-World Temporary Barriers</p>
+    
+    <div class="badge-bar">
+        <span class="badge">Theme: AI for Bharat</span>
+        <span class="badge">Smart Infrastructure</span>
+        <span class="badge">Open Innovation</span>
+        <span class="badge">HackWithAditya 2026</span>
+    </div>
+
+    <h2>1. Executive Summary & Problem Statement</h2>
+    <p>
+        Under India's <strong>Sugamya Bharat Abhiyan (Accessible India Campaign)</strong>, colleges and public facilities have added accessibility infrastructure such as ramps and passenger lifts. However, physical infrastructure is only useful if it is operational at the moment a journey is planned.
+    </p>
+    <div class="highlight-box">
+        <strong>The Problem:</strong> When a lift malfunctions, a ramp undergoes maintenance, or a corridor is blocked by construction, ordinary maps continue directing wheelchair users toward impossible barriers or unsafe staircases.
+    </div>
+    <p>
+        <strong>AccessRoute</strong> provides an active accessibility layer that monitors real-time barrier reports, maps individual physical constraints (step-free requirements, slope percentage, doorway width), and dynamically recalculates safe alternative paths. Crucially, AccessRoute enforces a <em>strict safety refusal policy</em>: if all accessible paths are blocked, it refuses to recommend stairs and alerts the user immediately.
+    </p>
+
+    <h2>2. Target Users</h2>
+    <ul>
+        <li><strong>Manual Wheelchair Users:</strong> Independent propulsion requiring step-free paths and slopes &le; 8%.</li>
+        <li><strong>Power / Motorized Wheelchair Users:</strong> Dependent on working elevators for vertical transit; requires &ge; 75–80 cm doorway clearance.</li>
+        <li><strong>Temporary Mobility Impairments:</strong> Students, faculty, and visitors recovering from fractures, surgery, or on crutches.</li>
+        <li><strong>Campus Administration & Security:</strong> Facility managers monitoring operational uptime and deploying immediate assist personnel.</li>
+    </ul>
+
+    <h2>3. Working Prototype Architecture & Features</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Feature</th>
+                <th>Implementation Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Measured Campus Graph</strong></td>
+                <td>Dual-floor topological graph with 22 nodes (entrances, rooms, junctions, lifts, ramps) and 24 bidirectional edges.</td>
+            </tr>
+            <tr>
+                <td><strong>Constrained Dijkstra Pathfinding</strong></td>
+                <td>Custom shortest-path algorithm executing in &lt; 1 ms with dynamic multi-parameter edge pruning (slope, width, step-free, barriers).</td>
+            </tr>
+            <tr>
+                <td><strong>Dual-Portal System</strong></td>
+                <td><strong>User Navigator</strong> (<span class="code-pill">user.html</span>) for students with zero admin clutter, and <strong>Admin Console</strong> (<span class="code-pill">index.html</span>) for facility monitoring.</td>
+            </tr>
+            <tr>
+                <td><strong>Real-Time Dynamic Rerouting</strong></td>
+                <td>Cross-tab state broadcasting via Web Storage API (<span class="code-pill">localStorage</span>); updates routes the moment an obstruction is reported.</td>
+            </tr>
+            <tr>
+                <td><strong>Interactive SVG Campus Map</strong></td>
+                <td>Hardware-accelerated vector canvas with glowing elevated origin/destination pins, pulsing ripple halos, and clear room emojis.</td>
+            </tr>
+            <tr>
+                <td><strong>No-Safe-Route Safety Protocol</strong></td>
+                <td>Refuses to display unsafe alternatives (e.g. stairs) if accessible facilities fail; triggers safety modal with campus emergency helpline.</td>
+            </tr>
+            <tr>
+                <td><strong>Mobile QR Onboarding</strong></td>
+                <td>Zero-install smartphone scanning (<span class="code-pill">qr.html</span>) linking mobile devices on campus Wi-Fi directly to the Navigator.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>4. Live Demonstration Scenarios</h2>
+    <ol>
+        <li><strong>Scenario 1 (Normal Operations):</strong> Main Gate &rarr; Seminar Hall routes via Passenger Lift (113 m, ~2 min step-free).</li>
+        <li><strong>Scenario 2 (Elevator Breakdown):</strong> Passenger Lift marked unavailable; algorithm immediately reroutes via Outdoor Ramp (8% slope, 154 m).</li>
+        <li><strong>Scenario 3 (All Routes Blocked):</strong> Outdoor Ramp also blocked by construction; system displays the <strong>Safety Alert Modal</strong>, refusing stairs and providing helpline contacts.</li>
+    </ol>
+
+    <h2>5. Technical Specifications & Limitations</h2>
+    <ul>
+        <li><strong>Tech Stack:</strong> HTML5, CSS3 (Variables, Grid, Keyframes), SVG 2.0, Vanilla JavaScript (ES6+), Python 3 (QR generator).</li>
+        <li><strong>Performance:</strong> Sub-millisecond path computation (&lt; 0.5 ms), total payload &lt; 150 KB.</li>
+        <li><strong>Current Prototype Scope:</strong> Single multi-floor building testbed; manual/admin barrier toggling; local Wi-Fi synchronization.</li>
+        <li><strong>Roadmap:</strong> IoT current-monitoring sensors on elevators, BLE indoor beacon trilateration, and university-wide expansion.</li>
+    </ul>
+
+    <div class="footer">
+        AccessRoute Prototype &bull; HackWithAditya 2026 Submission &bull; Repository: github.com/Avinashyalla77/AccessRoute
+    </div>
+
+</body>
+</html>

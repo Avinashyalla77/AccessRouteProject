@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AccessRoute VisionRoute — Blind Navigation Assistant</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="style.css?v=20261220a">
+</head>
+<body class="vr-app">
+
+    <!-- ===== TOPBAR ===== -->
+    <header class="vr-topbar" role="banner">
+        <div class="vr-topbar-left">
+            <span class="vr-logo-icon" aria-hidden="true">👁️</span>
+            <div>
+                <h1>AccessRoute <span class="vr-badge-tag">VisionRoute</span></h1>
+                <div class="vr-subtitle" data-i18n="vrSubtitle">AI Voice & Camera Assistant for Blind & Visually Impaired Navigation</div>
+            </div>
+        </div>
+        <div class="vr-topbar-right">
+            <span class="vr-engine-pill" id="vr-backend-badge" role="status">Connecting...</span>
+            <button type="button" class="vr-top-btn" id="btn-vr-lang-mode" aria-label="Change voice navigation language (English, Hindi, or Telugu)">
+                🌐 Language: Select...
+            </button>
+            <button type="button" class="vr-top-btn" id="btn-vr-contrast" aria-pressed="false" aria-label="Toggle high contrast visual mode">
+                <span data-i18n="vrHighContrast">🌓 High Contrast</span>
+            </button>
+            <button type="button" class="vr-top-btn active" id="btn-vr-voice-toggle" aria-pressed="true" aria-label="Toggle voice guidance on or off">
+                <span data-i18n="vrVoiceOn">🔊 Voice: ON</span>
+            </button>
+            <a href="user.html" class="vr-top-btn vr-switch-link" aria-label="Switch to Wheelchair Navigation module">
+                <span data-i18n="vrWheelchairMode">♿ Wheelchair Mode</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- ===== URGENT ACCESSIBILITY STATUS / SAFETY ALERT BANNER ===== -->
+    <section class="vr-alert-strip" id="vr-live-status-bar" role="region" aria-label="Navigation status and hazard alerts">
+        <div class="vr-status-main" id="vr-status-banner" role="alert" aria-live="assertive">
+            <span class="vr-status-badge" id="vr-nav-state-pill" data-i18n="vrNavStateReady">READY</span>
+            <div class="vr-status-text-wrap">
+                <strong id="vr-status-headline">VisionRoute Ready. Select or speak a destination, then press Start Navigation.</strong>
+                <div id="vr-status-sub" class="vr-status-sub">
+                    <span data-i18n="vrLocLabel">Current Location:</span> <span id="vr-loc-text">Main Gate</span> · <span data-i18n="vrSegLabel">Active Segment:</span> <span id="vr-seg-text">None (Standby)</span>
+                </div>
+            </div>
+        </div>
+        <div class="vr-status-actions">
+            <button type="button" class="vr-mini-btn" id="btn-vr-repeat" aria-label="Repeat last voice instruction (Alt+L)">
+                <span data-i18n="vrRepeat">🔊 Repeat</span>
+            </button>
+            <button type="button" class="vr-mini-btn" id="btn-vr-next-step" aria-label="Simulate advancing to next route segment">
+                <span data-i18n="vrNextStep">👣 Next Step</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ===== MAIN ACCESSIBLE LAYOUT ===== -->
+    <main class="vr-main" role="main">
+
+        <!-- LEFT COLUMN: ACCESSIBLE CONTROLS & ROUTE GUIDANCE -->
+        <section class="vr-controls-col" aria-label="Navigation and Accessibility Controls">
+
+            <!-- Mandatory Assistive Disclaimer -->
+            <div class="vr-safety-notice" role="note" data-i18n-html="vrSafetyNoticeHtml">
+                <strong>⚠️ Assistive Prototype Safety Notice:</strong> VisionRoute supplements your white cane, guide dog, or human guide. Monocular camera AI cannot measure exact distance and has uncertainty on spills or drop-offs. Always probe carefully and stop when uncertain.
+            </div>
+
+            <!-- Accessible Language Selection Gate (English / Hindi / Telugu) -->
+            <div class="vr-card vr-lang-card" id="vr-lang-panel" role="region" aria-label="Language Selection">
+                <div class="vr-card-header-row">
+                    <h2 data-i18n="vrLangCardTitle">🌐 Select Language (English · Hindi · Telugu)</h2>
+                    <span class="vr-cv-pill" id="vr-lang-status-pill" data-i18n="vrLangStepPill">Step 1: Choose Language</span>
+                </div>
+                <div class="vr-lang-grid" role="radiogroup" aria-label="Voice Language Options">
+                    <button type="button" class="vr-lang-option active" data-lang-idx="0" role="radio" aria-checked="true">
+                        <strong>English</strong>
+                        <small>English Voice &amp; Warnings</small>
+                    </button>
+                    <button type="button" class="vr-lang-option" data-lang-idx="1" role="radio" aria-checked="false">
+                        <strong>हिन्दी (Hindi)</strong>
+                        <small>हिन्दी निर्देश और चेतावनी</small>
+                    </button>
+                    <button type="button" class="vr-lang-option" data-lang-idx="2" role="radio" aria-checked="false">
+                        <strong>తెలుగు (Telugu)</strong>
+                        <small>తెలుగు సూచనలు &amp; హెచ్చరికలు</small>
+                    </button>
+                </div>
+                <p id="vr-lang-instruction" class="vr-lang-hint" aria-live="polite">
+                    Use <strong>Volume Up / Down</strong> buttons to change language, then press and hold <strong>Power button for 2 seconds</strong> to confirm.
+                </p>
+            </div>
+
+            <!-- Voice Assistance Age Group Category (Children / Elder / Old People) -->
+            <div class="vr-card vr-age-card" id="vr-age-panel" role="region" aria-label="Voice Assistance Age Group">
+                <div class="vr-card-header-row">
+                    <h2 data-i18n="ageGroupTitle">👥 Voice Assistance Age Group</h2>
+                    <span class="vr-cv-pill" id="vr-age-status-pill">Elder · 0.94x</span>
+                </div>
+                <div class="vr-age-grid" role="radiogroup" aria-label="Select Age Group for Voice Assistance">
+                    <button type="button" class="vr-age-option" data-age-group="children" role="radio" aria-checked="false">
+                        <strong data-i18n="ageChildrenTitle">🧒 Children</strong>
+                        <small data-i18n="ageChildrenSub">Simple, friendly &amp; gentle (Under 18)</small>
+                    </button>
+                    <button type="button" class="vr-age-option active" data-age-group="elder" role="radio" aria-checked="true">
+                        <strong data-i18n="ageElderTitle">🧑 Elder (Adults)</strong>
+                        <small data-i18n="ageElderSub">Clear normal pace (18–59 yrs)</small>
+                    </button>
+                    <button type="button" class="vr-age-option" data-age-group="old" role="radio" aria-checked="false">
+                        <strong data-i18n="ageOldTitle">👴 Old People (60+)</strong>
+                        <small data-i18n="ageOldSub">Extra slow, patient &amp; calm guidance</small>
+                    </button>
+                </div>
+                <div class="vr-age-footer">
+                    <p id="vr-age-instruction" class="vr-age-hint" aria-live="polite">
+                        Active profile: Elder (Adults) — concise wording, clear normal speed.
+                    </p>
+                    <button type="button" class="vr-mini-btn" id="btn-vr-age-preview" data-i18n="agePreviewBtn" aria-label="Preview voice for selected age group (Alt+A cycles age group)">
+                        🔊 Test Voice
+                    </button>
+                </div>
+            </div>
+
+            <!-- Destination & Starting Point Card -->
+            <div class="vr-card">
+                <h2 data-i18n="vrDestTitle">📍 Destination & Location</h2>
+                <div class="vr-form-grid">
+                    <div class="form-group">
+                        <label for="vr-source" data-i18n="vrSrcLbl">Current Location (Starting Point)</label>
+                        <select id="vr-source" class="vr-select" aria-label="Select your current starting location"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="vr-destination" data-i18n="vrDstLbl">Destination</label>
+                        <select id="vr-destination" class="vr-select" aria-label="Select your campus destination"></select>
+                    </div>
+                </div>
+
+                <!-- Voice Command Button -->
+                <button type="button" class="vr-btn vr-btn-voice-cmd" id="btn-vr-mic" aria-label="Speak destination or voice command">
+                    <span data-i18n="vrMicBtn">🎙️ Speak Destination or Command</span>
+                </button>
+                <div id="vr-mic-status" class="vr-hint" aria-live="polite">
+                    <span data-i18n="vrMicHint">Say e.g. "Library", "Seminar Hall", "Start Navigation", "Stop", or "Help".</span>
+                </div>
+
+                <!-- Quick Large Destination Buttons -->
+                <div class="vr-quick-grid" role="group" aria-label="Quick campus destinations">
+                    <button type="button" class="vr-chip-btn" data-dest="library" data-i18n="chipLibrary">📚 Library</button>
+                    <button type="button" class="vr-chip-btn" data-dest="seminar-hall" data-i18n="chipSeminar">🎓 Seminar Hall</button>
+                    <button type="button" class="vr-chip-btn" data-dest="cafeteria" data-i18n="chipCafeteria">☕ Cafeteria</button>
+                    <button type="button" class="vr-chip-btn" data-dest="lab-201">💻 Computer Lab</button>
+                    <button type="button" class="vr-chip-btn" data-dest="classroom-101">📖 Class 101</button>
+                    <button type="button" class="vr-chip-btn" data-dest="faculty-office">👨‍🏫 Faculty Office</button>
+                </div>
+
+                <!-- Route Path Safety Mode -->
+                <label class="vr-checkbox-row">
+                    <input type="checkbox" id="vr-prefer-step-free" checked>
+                    <span data-i18n="vrPreferStepFree">Prefer step-free routes (Passenger Lift / Outdoor Ramp over Stairs)</span>
+                </label>
+            </div>
+
+            <!-- Hardware Gesture Hold Controls (2s Power / Volume Up / Volume Down) -->
+            <div class="vr-card vr-hold-card" role="region" aria-label="Hardware Button Hold Controls">
+                <div class="vr-card-header-row">
+                    <h2 data-i18n="vrHoldTitle">🎛️ 2-Second Hold Controls (Power &amp; Volume)</h2>
+                    <span class="vr-cv-pill" id="vr-hold-feedback" data-i18n="vrHoldPill">Hold 2.0s to Trigger</span>
+                </div>
+                <div class="vr-hold-grid">
+                    <button type="button" class="vr-hold-btn vr-hold-power" id="btn-vr-power-2s"
+                            aria-label="Press and hold Power button for 2 seconds to enable or stop live camera (Shortcut: hold F9 or Alt+P)">
+                        <span class="vr-hold-fill" id="vr-power-progress"></span>
+                        <span class="vr-hold-content">
+                            <strong data-i18n="vrPowerHold2s">⏻ Power (Hold 2s)</strong>
+                            <small id="vr-power-sub" data-i18n="vrPowerSub">Start / Stop Live Camera</small>
+                        </span>
+                    </button>
+                    <button type="button" class="vr-hold-btn vr-hold-volup" id="btn-vr-volup-2s"
+                            aria-label="Press Volume Up to switch language or hold 2 seconds to start navigation (Shortcut: ArrowUp or Volume Up key)">
+                        <span class="vr-hold-fill" id="vr-volup-progress"></span>
+                        <span class="vr-hold-content">
+                            <strong id="vr-volup-title" data-i18n="vrVolUpTitle">🔊➕ Volume Up</strong>
+                            <small id="vr-volup-sub" data-i18n="vrVolUpSub">Previous Language (Tap) / Start Nav (Hold 2s)</small>
+                        </span>
+                    </button>
+                    <button type="button" class="vr-hold-btn vr-hold-voldown" id="btn-vr-voldown-2s"
+                            aria-label="Press Volume Down to switch language or hold 2 seconds to stop navigation (Shortcut: ArrowDown or Volume Down key)">
+                        <span class="vr-hold-fill" id="vr-voldown-progress"></span>
+                        <span class="vr-hold-content">
+                            <strong id="vr-voldown-title" data-i18n="vrVolDownTitle">🔊➖ Volume Down</strong>
+                            <small id="vr-voldown-sub" data-i18n="vrVolDownSub">Next Language (Tap) / Stop Nav (Hold 2s)</small>
+                        </span>
+                    </button>
+                </div>
+                <p class="vr-hint" style="margin-top:8px;" data-i18n-html="vrHoldKeysHintHtml">
+                    Hardware key bindings (while focused): hold <code>F9</code>/<code>Alt+P</code>/<code>Power</code> (2s) for Camera, <code>AudioVolumeUp</code>/<code>ArrowUp</code> (2s) to Start, <code>AudioVolumeDown</code>/<code>ArrowDown</code> (2s) to Stop. System-wide locked-screen Power capture requires a native app wrapper.
+                </p>
+            </div>
+
+            <!-- Core Large Accessible Action Pad -->
+            <div class="vr-action-grid" role="group" aria-label="Primary blind navigation controls">
+                <button type="button" class="vr-btn vr-btn-start" id="btn-vr-start" aria-label="Start Navigation (Alt+N)">
+                    <span class="vr-btn-icon">▶</span>
+                    <span data-i18n="vrStartBtn">Start Navigation</span>
+                </button>
+                <button type="button" class="vr-btn vr-btn-stop" id="btn-vr-stop" aria-label="Stop Navigation">
+                    <span class="vr-btn-icon">⏹</span>
+                    <span data-i18n="vrStopBtn">Stop Navigation</span>
+                </button>
+                <button type="button" class="vr-btn vr-btn-camera" id="btn-vr-camera" aria-pressed="false" aria-label="Start or stop smartphone camera obstacle detection (Alt+C)">
+                    <span class="vr-btn-icon">📷</span>
+                    <span id="vr-camera-btn-label" data-i18n="vrCameraStart">Start Camera</span>
+                </button>
+                <button type="button" class="vr-btn vr-btn-emergency" id="btn-vr-emergency" aria-label="Emergency and Request Assistance (Alt+E)">
+                    <span class="vr-btn-icon">🆘</span>
+                    <span data-i18n="vrEmgBtn">Emergency / Request Assistance</span>
+                </button>
+            </div>
+            <div class="vr-auto-report-banner" id="vr-auto-report-pill" role="status" aria-live="polite" data-i18n-html="vrAutoReportBannerHtml">
+                📤 <strong>Blind-Only Auto-Report Active:</strong> Manual reporting is disabled. <strong>Pit, Rock, and Floor Fluid</strong> hazards auto-send to Admin &amp; block the Blind map in memory until resolved/rejected (never affecting Wheelchair routes). <strong>Person, Pole, and Door</strong> warn once locally without reporting.
+            </div>
+
+            <!-- Turn-by-Turn Spoken Route & Known Infrastructure Hazards -->
+            <div class="vr-card" id="vr-route-card">
+                <h2 data-i18n="vrRouteCardTitle">🧭 Route & Hazard Briefing</h2>
+                <div id="vr-route-summary" class="vr-route-summary" aria-live="polite" data-i18n-html="vrRouteSummaryEmpty">
+                    Select a destination and press <strong>Start Navigation</strong> to check official campus safety and spoken directions.
+                </div>
+                <ol id="vr-route-steps" class="vr-route-steps"></ol>
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN: REAL-TIME SMARTPHONE CAMERA, AI CV ENGINE, DEBUGGER & BLIND MAP -->
+        <section class="vr-vision-col" aria-label="Camera Obstacle Detection, Diagnostics and Blind Map">
+
+            <div class="vr-card">
+                <div class="vr-card-header-row">
+                    <h2 data-i18n="vrVisionTitle">📷 Live Obstacle Detection (AI Vision)</h2>
+                    <span class="vr-cv-pill" id="vr-cv-model-pill" data-i18n="vrCvStandby">Camera Standby</span>
+                </div>
+
+                <!-- Live Camera & Overlay Canvas -->
+                <div class="vr-viewport-wrap">
+                    <video id="vr-video" playsinline muted autoplay class="vr-video hidden"></video>
+                    <canvas id="vr-canvas" width="480" height="340" class="vr-canvas" aria-label="Camera obstacle detection viewport"></canvas>
+                    <div id="vr-sim-watermark" class="vr-sim-watermark hidden">
+                        ⚠️ PROTOTYPE TEST FEED — SIMULATED CAMERA INPUT (NOT LIVE HARDWARE)
+                    </div>
+                    <div id="vr-viewport-placeholder" class="vr-viewport-placeholder">
+                        <div style="font-size:2.4rem;">📷</div>
+                        <strong data-i18n="vrPlaceholderTitle">Rear Camera Standby</strong>
+                        <p data-i18n-html="vrPlaceholderBodyHtml">Press <strong>Start Camera</strong> to enable rear-camera AI hazard scanning, upload a test photo, or launch the explicitly labelled Prototype Test Scene Simulator below.</p>
+                    </div>
+                </div>
+
+                <div id="vr-camera-error" class="vr-camera-error hidden" role="alert"></div>
+
+                <!-- Upload / Capture Still Photo Fallback (works on ALL devices/origins) -->
+                <div class="vr-upload-bar">
+                    <label for="vr-photo-input" class="vr-mini-btn" style="cursor:pointer;">
+                        <span data-i18n="vrAnalyzePhoto">📸 Analyze / Capture Photo</span>
+                    </label>
+                    <input type="file" id="vr-photo-input" accept="image/*" capture="environment" class="sr-only-input">
+                    <button type="button" class="vr-mini-btn" id="btn-vr-analyze-once" title="Run AI CV analysis on current frame immediately">
+                        <span data-i18n="vrScanNow">🔍 Scan Frame Now</span>
+                    </button>
+                    <span id="vr-frame-meta" class="vr-frame-meta" data-i18n="vrIdleMeta">Idle</span>
+                </div>
+                <div class="form-group" style="margin-top:10px; margin-bottom:4px;">
+                    <label for="vr-scan-segment" data-i18n="vrScanSegLbl">Observed Route Segment (Attached to Direct Admin Auto-Reports)</label>
+                    <select id="vr-scan-segment" class="vr-select" style="padding:8px 10px; font-size:0.85rem;"></select>
+                </div>
+
+                <!-- Explicitly Labelled Prototype Fallback / Test Scene Generator -->
+                <details class="vr-test-drawer" open>
+                    <summary data-i18n="vrSimSummary">🧪 Prototype Test Scene Simulator & CV Debugger (For Testing Without Physical Hazards)</summary>
+                    <p class="vr-hint" style="margin-bottom:8px;">
+                        <span data-i18n-html="vrSimHintHtml">Draws test scenes onto the canvas and runs them through the <strong>real CV pipeline & Environmental Change Detector</strong>. Explicitly tagged as simulated input.</span>
+                    </p>
+                    <div class="vr-sim-btn-grid">
+                        <button type="button" class="vr-sim-btn" data-scene="clear" data-i18n="vrSimClear">🟢 Clear Corridor</button>
+                        <button type="button" class="vr-sim-btn" data-scene="person" data-i18n="vrSimPerson">🚶 Person</button>
+                        <button type="button" class="vr-sim-btn" data-scene="pole" data-i18n="vrSimPole">🪵 Pole / Pillar</button>
+                        <button type="button" class="vr-sim-btn" data-scene="construction" data-i18n="vrSimConstruction">🚧 Construction</button>
+                        <button type="button" class="vr-sim-btn" data-scene="stairs" data-i18n="vrSimStairs">🪜 Stairs</button>
+                        <button type="button" class="vr-sim-btn" data-scene="water" data-i18n="vrSimWater">💧 Water Spill</button>
+                        <button type="button" class="vr-sim-btn" data-scene="pit" data-i18n="vrSimPit">🕳️ Dark Pit</button>
+                        <button type="button" class="vr-sim-btn" data-scene="rock" data-i18n="vrSimRock">🪨 Rock</button>
+                        <button type="button" class="vr-sim-btn" data-scene="bag" data-i18n="vrSimBag">🎒 Floor Bag</button>
+                        <button type="button" class="vr-sim-btn" data-scene="door" data-i18n="vrSimDoor">🚪 Closed Door</button>
+                        <button type="button" class="vr-sim-btn" data-scene="dark" data-i18n="vrSimDark">🌑 Unclear / Dark</button>
+                    </div>
+                </details>
+            </div>
+
+            <!-- Detection & Environmental Change Debug Results -->
+            <div class="vr-card">
+                <h2 data-i18n="vrDebugTitle">🔬 Live Detection, Change & Audio Log</h2>
+                <div class="vr-debug-grid">
+                    <div>
+                        <h3 data-i18n="vrDetectionsTitle">Detected Objects & Confidence</h3>
+                        <div id="vr-detections-list" class="vr-debug-list">
+                            <p class="vr-hint" data-i18n="vrDetectionsEmpty">No active camera detections yet.</p>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 data-i18n="vrChangesTitle">Environmental Change Comparison</h3>
+                        <div id="vr-change-log" class="vr-debug-list">
+                            <p class="vr-hint" data-i18n="vrChangesEmpty">No environmental changes logged yet.</p>
+                        </div>
+                    </div>
+                </div>
+                <h3 style="margin-top:12px;" data-i18n="vrVoiceLogTitle">🔊 Spoken Voice Guidance Log</h3>
+                <div id="vr-voice-log" class="vr-voice-log" aria-live="off"></div>
+            </div>
+
+            <!-- Blind Navigation Campus Map (Always Visible at Bottom Right Corner) -->
+            <div class="vr-card vr-map-card" id="vr-map-card" role="region" aria-label="Blind Navigation Campus Map">
+                <div class="vr-card-header-row">
+                    <div>
+                        <h2 data-i18n="vrMapTitle">🗺️ Blind Navigation Map</h2>
+                        <small style="color:var(--text-secondary); font-size:0.74rem;" data-i18n="vrMapSub">Always visible beside controls · Isolated Blind layer (Pit, Rock &amp; Fluid blocks only)</small>
+                    </div>
+                    <span class="vr-cv-pill online" data-i18n="vrLiveBlindMapPill">Live Blind Map</span>
+                </div>
+                <div id="vr-map-drawer" class="vr-map-drawer">
+                    <div class="map-container" style="height:290px; border:1px solid var(--border); border-radius:8px; margin-top:6px;">
+                        <svg id="vr-campus-map" viewBox="0 0 1120 710" xmlns="http://www.w3.org/2000/svg"></svg>
+                    </div>
+                    <div class="map-legend" style="margin-top:8px;">
+                        <div class="legend-item"><span class="legend-swatch" style="background:#4A90D9"></span> <span data-i18n="mapLegendCorridor">Corridor</span></div>
+                        <div class="legend-item"><span class="legend-swatch" style="background:#16A34A"></span> <span data-i18n="mapLegendBlindSafe">Blind Safe Path</span></div>
+                        <div class="legend-item"><span class="legend-swatch" style="background:#E67E22"></span> <span data-i18n="mapLegendRamp">Ramp</span></div>
+                        <div class="legend-item"><span class="legend-swatch" style="background:#3498DB"></span> <span data-i18n="mapLegendLift">Lift</span></div>
+                        <div class="legend-item"><span class="legend-swatch swatch-barrier"></span> <span data-i18n="mapLegendBlindBlocked">Blind Blocked</span></div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Manual Report Obstacle Dialog Disabled: Detected Obstacles Auto-Send Directly to Admin -->
+
+    <!-- ===== EMERGENCY / REQUEST ASSISTANCE MODAL ===== -->
+    <div id="vr-emergency-modal" class="safety-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="vr-emg-title">
+        <div class="safety-modal">
+            <div class="safety-header">
+                <span class="safety-icon-big">🆘</span>
+                <h2 id="vr-emg-title" data-i18n="vrEmgModalTitle">Assistance Requested — Please Wait Safely</h2>
+            </div>
+            <div class="safety-body">
+                <p class="safety-main-msg" data-i18n-html="vrEmgModalBodyHtml">
+                    Your assistance alert has been logged with Campus Administrators & Security. <strong>Stay where you are safely and wait for in-person support.</strong>
+                </p>
+                <div class="safety-blocked-list">
+                    <h4 data-i18n="vrEmgSharedLocTitle">📍 Shared Location & Segment Details</h4>
+                    <div id="vr-emg-details" style="font-size:0.86rem;"></div>
+                </div>
+                <div class="safety-suggestions">
+                    <h4 data-i18n="vrEmgNumbersTitle">📞 Direct Campus Assistance Numbers</h4>
+                    <ul>
+                        <li>Campus Mobility & Blind Assist Desk: <strong>+91-11-XXXX-XXXX</strong></li>
+                        <li>Main Gate Security Control Room: <strong>+91-11-YYYY-YYYY (Ext. 100)</strong></li>
+                        <li>Student Disability Resource Coordinator: <strong>Ext. 214</strong></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="safety-footer">
+                <button type="button" class="btn btn-primary" id="btn-vr-emg-close" data-i18n="vrEmgCloseBtn">Understood & Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Optional TF.js + COCO-SSD for Neural Object Detection (fails gracefully offline) -->
+    <script src="i18n.js?v=20261220a"></script>
+    <script src="shared-campus.js?v=20261220a"></script>
+    <script src="visionroute.js?v=20261220a"></script>
+</body>
+</html>

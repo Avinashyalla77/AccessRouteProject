@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AccessRoute — Accessible Campus Navigation</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="style.css?v=20261220a">
+    <style>
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        body.user-app {
+            flex-direction: column;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .user-topbar {
+            min-height: 60px;
+            background: #0F172A;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 18px;
+            gap: 10px;
+            box-shadow: var(--shadow-md);
+            z-index: 50;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .user-topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .user-logo .logo-icon {
+            font-size: 1.6rem;
+            filter: brightness(10);
+        }
+
+        .user-logo h1 {
+            font-size: 1.15rem;
+            color: #fff;
+            font-weight: 800;
+            letter-spacing: -0.4px;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .user-badge-tag {
+            font-size: 0.65rem;
+            background: #15803D;
+            color: #fff;
+            padding: 2px 7px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .user-topbar-center {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .quick-dest-label {
+            font-size: 0.74rem;
+            color: #CBD5E1;
+            font-weight: 600;
+            margin-right: 2px;
+        }
+
+        .quick-chip {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.18);
+            color: #F8FAFC;
+            border-radius: 20px;
+            padding: 5px 10px;
+            font-size: 0.74rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-family: var(--font);
+            font-weight: 600;
+        }
+
+        .quick-chip:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        .user-topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .lang-switch-group {
+            display: inline-flex;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.18);
+            border-radius: 8px;
+            padding: 2px;
+            gap: 2px;
+        }
+
+        .lang-pill-btn {
+            background: transparent;
+            border: none;
+            color: #E2E8F0;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: var(--font);
+        }
+
+        .lang-pill-btn.active {
+            background: #2563EB;
+            color: #FFFFFF;
+        }
+
+        .campus-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.16);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.74rem;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .status-dot.green { background: #22C55E; }
+        .status-dot.orange { background: #F97316; }
+        .status-dot.red { background: #EF4444; }
+
+        .btn-admin-link {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: #F8FAFC;
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.15s;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: var(--font);
+        }
+
+        .btn-admin-link:hover {
+            background: rgba(255,255,255,0.18);
+            color: #fff;
+        }
+
+        .user-main-container {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .user-map-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            position: relative;
+            min-width: 0;
+        }
+
+        .user-controls-sidebar {
+            width: 390px;
+            min-width: 340px;
+            max-width: 100%;
+            background: var(--surface);
+            overflow-y: auto;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.03);
+        }
+
+        .user-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+            max-width: 100%;
+        }
+
+        .user-card h3 {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .user-live-alert {
+            background: #FFFBEB;
+            border-bottom: 1px solid #FDE68A;
+            color: #92400E;
+            padding: 8px 16px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .user-live-alert.danger {
+            background: #FEF2F2;
+            border-bottom-color: #FECACA;
+            color: #991B1B;
+        }
+
+        .user-live-alert.hidden { display: none; }
+
+        .route-action-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .step-speak-btn {
+            background: #EFF6FF;
+            color: #1D4ED8;
+            border: 1px solid #BFDBFE;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 4px;
+        }
+
+        .role-pill-badge {
+            background: rgba(22, 163, 74, 0.28);
+            border: 1px solid #4ADE80;
+            color: #DCFCE7;
+            border-radius: 16px;
+            padding: 4px 10px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        /* Onboarding & Modals */
+        .ar-modal-card {
+            background: #FFFFFF;
+            color: #0F172A;
+            border-radius: 16px;
+            max-width: 480px;
+            width: calc(100% - 24px);
+            padding: 20px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+
+        .ob-dots {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            margin: 12px 0;
+        }
+
+        .ob-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #CBD5E1;
+        }
+
+        .ob-dot.active {
+            width: 24px;
+            border-radius: 6px;
+            background: #2563EB;
+        }
+
+        .demo-role-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 1120px) {
+            .user-topbar-center { display: none; }
+            .user-controls-sidebar { width: 350px; min-width: 320px; }
+        }
+
+        @media (max-width: 860px) {
+            body.user-app {
+                height: auto;
+                min-height: 100vh;
+                overflow-y: auto;
+                overflow-x: hidden;
+            }
+            .user-topbar {
+                padding: 10px 12px;
+                height: auto;
+                flex-wrap: wrap;
+                align-items: flex-start;
+            }
+            .user-topbar-right {
+                width: 100%;
+                gap: 6px;
+            }
+            .user-main-container {
+                flex-direction: column;
+                overflow: visible;
+                height: auto;
+            }
+            .user-map-area {
+                min-height: 250px;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+            .user-map-area .map-container {
+                min-height: 220px;
+                height: auto;
+            }
+            .user-controls-sidebar {
+                width: 100%;
+                min-width: 0;
+                padding: 12px;
+            }
+            .pref-profiles {
+                flex-wrap: wrap;
+            }
+            .pref-profiles .profile-btn {
+                flex: 1 1 30%;
+                font-size: 0.75rem;
+                padding: 8px 6px;
+            }
+            .map-toolbar {
+                flex-wrap: wrap;
+                gap: 6px;
+                padding: 8px 10px;
+            }
+            .floor-tabs {
+                flex-wrap: wrap;
+                width: 100%;
+            }
+            .map-legend {
+                padding: 8px 10px;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+            .btn-admin-link, .lang-pill-btn, .btn {
+                min-height: 36px;
+            }
+        }
+    </style>
+</head>
+<body class="user-app" data-power-entry="true">
+
+    <!-- ===== USER NAVIGATION TOPBAR ===== -->
+    <header class="user-topbar" role="banner">
+        <div class="user-topbar-left">
+            <div class="user-logo">
+                <span class="logo-icon" aria-hidden="true">♿</span>
+                <div>
+                    <h1>
+                        <span data-i18n="appTitle">AccessRoute</span>
+                        <span class="user-badge-tag" data-i18n="wheelchairPortalTag">User Navigator</span>
+                    </h1>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick 1-tap destinations across 5 buildings -->
+        <div class="user-topbar-center" role="group" aria-label="Quick campus destinations">
+            <span class="quick-dest-label" data-i18n="quickDestLabel">Quick:</span>
+            <button type="button" class="quick-chip" data-dest="seminar-hall" data-i18n="chipSeminar">🎓 Seminar Hall</button>
+            <button type="button" class="quick-chip" data-dest="library" data-i18n="chipLibrary">📚 Library</button>
+            <button type="button" class="quick-chip" data-dest="cafeteria" data-i18n="chipCafeteria">☕ Cafeteria</button>
+            <button type="button" class="quick-chip" data-dest="auditorium-foyer" data-i18n="chipAuditorium">🎭 Auditorium</button>
+            <button type="button" class="quick-chip" data-dest="health-clinic" data-i18n="chipClinic">🏥 Health Bay</button>
+        </div>
+
+        <div class="user-topbar-right">
+            <div class="lang-switch-group" role="group" aria-label="Language switcher">
+                <button type="button" class="lang-pill-btn active" data-lang="en">EN</button>
+                <button type="button" class="lang-pill-btn" data-lang="te">తెలుగు</button>
+                <button type="button" class="lang-pill-btn" data-lang="hi">हिन्दी</button>
+            </div>
+            <button type="button" id="btn-voice-toggle" class="btn-admin-link" aria-pressed="true" style="background: rgba(16,185,129,0.22); border-color: #34D399;">
+                <span data-i18n="btnVoiceMute">🔊 Voice On</span>
+            </button>
+            <button type="button" id="btn-open-wc-report" class="btn-admin-link" style="background: rgba(234,88,12,0.3); border-color: #FB923C;" data-i18n="btnReportBarrier">
+                🚧 Report Barrier
+            </button>
+            <button type="button" id="btn-replay-tutorial" class="btn-admin-link" data-i18n="btnTutorial">
+                ❓ Tutorial
+            </button>
+            <a href="visionroute.html" id="btn-open-blind-nav" class="btn-admin-link" style="background: rgba(124,58,237,0.32); border-color: #8B5CF6; color: #EDE9FE;" aria-label="Switch to Blind Navigation VisionRoute assistant">
+                <span data-i18n="userVisionRouteNav">👁️ VisionRoute</span>
+            </a>
+            <div class="campus-status-pill" id="user-status-pill" role="status">
+                <span class="status-dot green" id="user-status-dot"></span>
+                <span id="user-status-text" data-i18n="allFacilitiesNormal">All Facilities Normal</span>
+            </div>
+            <a href="qr.html" class="btn-admin-link" style="background: rgba(37,99,235,0.25); border-color: #3B82F6; color: #93C5FD;" data-i18n="btnMobileQr">
+                📱 Mobile QR
+            </a>
+        </div>
+    </header>
+
+    <!-- ===== LIVE ALERT BANNER ===== -->
+    <div id="user-barrier-banner" class="user-live-alert hidden" role="alert" aria-live="assertive">
+        <span>⚠️</span>
+        <span id="user-barrier-msg" data-i18n="userBarrierFallback">Notice: Barrier active. Routes adapted.</span>
+    </div>
+
+    <!-- ===== MAIN USER INTERFACE ===== -->
+    <main class="user-main-container">
+
+        <!-- MAP CANVAS AREA -->
+        <section class="user-map-area" aria-label="Interactive 5-building campus map">
+            <div class="map-toolbar">
+                <div class="floor-tabs" role="tablist">
+                    <button type="button" class="floor-tab active" data-floor="both" data-i18n="tabBothFloors">Both Floors & Plaza</button>
+                    <button type="button" class="floor-tab" data-floor="0" data-i18n="tabGroundFloor">Ground Floor</button>
+                    <button type="button" class="floor-tab" data-floor="1" data-i18n="tabFirstFloor">First Floor</button>
+                </div>
+            </div>
+
+            <div class="map-container">
+                <svg id="campus-map" viewBox="0 0 1120 710" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="5-Building Accessible Campus Map"></svg>
+            </div>
+
+            <div class="map-legend">
+                <div class="legend-item"><span class="legend-swatch" style="background:#4A90D9"></span> <span data-i18n="mapLegendCorridor">Corridor</span></div>
+                <div class="legend-item"><span class="legend-swatch" style="background:#16A34A"></span> <span data-i18n="mapLegendActiveAstar">A* Accessible Path</span></div>
+                <div class="legend-item"><span class="legend-swatch" style="background:#E67E22"></span> <span data-i18n="mapLegendRamp">Ramp</span></div>
+                <div class="legend-item"><span class="legend-swatch" style="background:#0D9488"></span> <span data-i18n="mapLegendKerb">Kerb Cut</span></div>
+                <div class="legend-item"><span class="legend-swatch" style="background:#3498DB"></span> <span data-i18n="mapLegendLift">Lift</span></div>
+                <div class="legend-item"><span class="legend-swatch" style="background:#E74C3C"></span> <span data-i18n="mapLegendStairs">Stairs</span></div>
+                <div class="legend-item"><span class="legend-swatch swatch-barrier"></span> <span data-i18n="mapLegendBarrier">Barrier</span></div>
+            </div>
+        </section>
+
+        <!-- ROUTE PLANNING CONTROLS SIDEBAR -->
+        <aside class="user-controls-sidebar" aria-label="Route planning controls">
+
+            <!-- Blind Nav Quick Card -->
+            <div class="user-card" style="background: linear-gradient(135deg, #EDE9FE 0%, #EFF6FF 100%); border-color: #C4B5FD; padding: 10px 12px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                    <div>
+                        <div style="font-size:0.78rem; font-weight:800; color:#4C1D95;" data-i18n="userBlindCardTitle">👁️ Blind Navigation Mode</div>
+                        <div style="font-size:0.72rem; color:#5B21B6;" data-i18n="userBlindCardSub">Voice &amp; AI camera obstacle assistant</div>
+                    </div>
+                    <a href="visionroute.html" class="btn" style="background:#7C3AED; color:#fff; padding:7px 10px; font-size:0.75rem; text-decoration:none; white-space:nowrap;" aria-label="Open VisionRoute Blind Navigation module">
+                        <span data-i18n="userBlindOpenBtn">Open VisionRoute →</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Location & Profile Card -->
+            <div class="user-card">
+                <h3 data-i18n="routeCardTitle">♿ Accessible Route Planner</h3>
+                <div class="form-group">
+                    <label for="source" data-i18n="lblStart">Starting Point:</label>
+                    <select id="source"></select>
+                </div>
+                <div class="form-group">
+                    <label for="destination" data-i18n="lblDest">Destination:</label>
+                    <select id="destination"></select>
+                </div>
+                <button type="button" class="btn btn-swap" id="btn-swap" data-i18n="btnSwap" data-i18n-title="btnSwapTitle">⇅ Swap</button>
+
+                <div class="form-group" style="margin-top:12px;">
+                    <label for="user-age-group" data-i18n="ageGroupLbl">Voice Age Group:</label>
+                    <select id="user-age-group" aria-label="Select voice assistance age group">
+                        <option value="children" data-i18n="ageOptChildren">🧒 Children (Simple &amp; Friendly)</option>
+                        <option value="elder" selected data-i18n="ageOptElder">🧑 Elder / Adults (Standard)</option>
+                        <option value="old" data-i18n="ageOptOld">👴 Old People 60+ (Extra Slow &amp; Calm)</option>
+                    </select>
+                </div>
+
+                <div style="margin-top:12px;">
+                    <div style="font-size:0.78rem; font-weight:700; color:#475569; margin-bottom:6px;" data-i18n="profileLabel">Wheelchair Profile:</div>
+                    <div class="pref-profiles">
+                        <button type="button" class="profile-btn active" data-profile="manual" data-i18n="profManual">♿ Manual (8%)</button>
+                        <button type="button" class="profile-btn" data-profile="std112" data-i18n="profStd112">📐 1:12 Std (8.3%)</button>
+                        <button type="button" class="profile-btn" data-profile="power" data-i18n="profPower">⚡ Power (10%)</button>
+                    </div>
+                </div>
+
+                <div class="pref-item">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="chk-step-free" checked>
+                        <span data-i18n="chkStepFree">Step-free routes only (avoid all stairs)</span>
+                    </label>
+                </div>
+                <div class="pref-item">
+                    <label for="slider-slope"><span data-i18n="lblMaxSlope">Max Slope:</span></label>
+                    <div class="slider-row">
+                        <input type="range" id="slider-slope" min="0" max="15" value="8.3" step="0.1" aria-label="Maximum slope percentage">
+                        <span class="slider-val" id="val-slope">8.3%</span>
+                    </div>
+                </div>
+                <div class="pref-item">
+                    <label for="slider-width"><span data-i18n="lblMinWidth">Min Door:</span></label>
+                    <div class="slider-row">
+                        <input type="range" id="slider-width" min="60" max="120" value="75" step="5" aria-label="Minimum doorway width in centimeters">
+                        <span class="slider-val" id="val-width">75 cm</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="route-action-row">
+                <button type="button" class="btn btn-primary btn-find" id="btn-find-route" style="flex:1;" data-i18n="btnFindRoute">
+                    🧭 Find Accessible Route (A*)
+                </button>
+                <button type="button" class="btn btn-outline" id="btn-speak-route" style="font-weight:700;" data-i18n="btnSpeakRoute">
+                    🔊 Speak Route
+                </button>
+            </div>
+
+            <!-- Route Result Card -->
+            <section class="user-card route-result-section" id="route-result-section" aria-live="polite">
+                <h3><span data-i18n="panelRouteDetails">📋 Turn-by-Turn Route Instructions</span></h3>
+                <div id="route-details">
+                    <p class="empty-state" data-i18n="emptyRouteHint">Choose starting point &amp; destination, then click Find Route.</p>
+                </div>
+            </section>
+
+            <!-- Campus Infrastructure Advisory + Confirm Buttons -->
+            <section class="user-card" id="card-campus-advisory" aria-live="polite">
+                <h3><span>ℹ️</span> <span data-i18n="noticesHeader">⚠️ Accessibility Notices</span></h3>
+                <div id="user-barriers-summary" style="font-size:0.8rem; color:#475569;" data-i18n="userBarriersLoading">
+                    Checking campus infrastructure conditions...
+                </div>
+                <div id="user-barriers-confirm-list" style="margin-top:8px; display:flex; flex-direction:column; gap:6px;"></div>
+            </section>
+
+        </aside>
+    </main>
+
+    <!-- ===== TOAST NOTIFICATIONS ===== -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- ===== SAFETY ALERT OVERLAY ===== -->
+    <div id="safety-alert-overlay" class="safety-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="safety-alert-title">
+        <div class="safety-modal">
+            <div class="safety-header">
+                <div class="safety-icon-wrap"><span class="safety-icon-big">⚠️</span></div>
+                <h2 id="safety-alert-title" data-i18n="safetyTitle">No Accessible Route Available</h2>
+            </div>
+            <div class="safety-body">
+                <p class="safety-main-msg" data-i18n="safetyMainMsg">All step-free routes to this destination are temporarily blocked.</p>
+                <div class="safety-blocked-list">
+                    <div id="safety-blocked-items"></div>
+                </div>
+                <div class="safety-explanation">
+                    <p data-i18n="safetyRefusal">AccessRoute will NOT recommend stairs or exceed your maximum slope.</p>
+                </div>
+            </div>
+            <div class="safety-footer">
+                <button type="button" class="btn btn-outline" id="safety-adjust-btn" data-i18n="safetyReviewBtn">⚙️ Review My Settings</button>
+                <button type="button" class="btn btn-primary" id="safety-close-btn" data-i18n="safetyOkBtn">✕ Understood</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== R2: REPORT BARRIER MODAL (WITH PHOTO & LOCATION) ===== -->
+    <div id="wc-report-modal" class="safety-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="wc-rep-modal-title">
+        <div class="ar-modal-card">
+            <h2 id="wc-rep-modal-title" style="font-size:1.05rem; margin-bottom:6px;" data-i18n="repTitle">🚧 Report Temporary Barrier (With Photo)</h2>
+            <p style="font-size:0.78rem; color:#475569; margin-bottom:12px;" data-i18n="repSubtitle">Submitted barriers reroute wheelchair users immediately, notify Facility Staff in real time, and expire after 24 hours unless confirmed.</p>
+
+            <div class="form-group">
+                <label for="wc-report-segment" data-i18n="repSegmentLbl">Blocked Facility / Campus Segment</label>
+                <select id="wc-report-segment"></select>
+            </div>
+            <div class="form-group">
+                <label for="wc-report-reason" data-i18n="repReasonLbl">Barrier Reason</label>
+                <select id="wc-report-reason">
+                    <option value="out-of-service">🔧 Out of Service (Lift / Facility)</option>
+                    <option value="construction">🏗️ Construction / Excavation</option>
+                    <option value="blocked">🚫 Physically Blocked Path</option>
+                    <option value="kerb-blocked">♿ Blocked Dropped Kerb / Ramp</option>
+                    <option value="water-spill">💧 Water / Liquid Spill</option>
+                    <option value="slope-damage">⛰️ Damaged Ramp Surface</option>
+                    <option value="maintenance">🔨 Under Maintenance</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="wc-report-location" data-i18n="repLocationLbl">Location Landmark</label>
+                <input type="text" id="wc-report-location" data-i18n-placeholder="repLocationPh" placeholder="e.g. Block A Passenger Lift Lobby" style="width:100%; padding:8px; border:1px solid #CBD5E1; border-radius:6px;">
+            </div>
+            <div class="form-group">
+                <label data-i18n="repPhotoLbl">Barrier Photo (Required)</label>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+                    <label for="wc-report-photo" class="btn btn-outline" style="cursor:pointer; font-size:0.78rem;" data-i18n="repCaptureBtn">📸 Capture / Attach Photo</label>
+                    <input type="file" id="wc-report-photo" accept="image/*" capture="environment" class="sr-only-input">
+                    <button type="button" id="btn-wc-sample-photo" class="btn btn-outline" style="font-size:0.76rem;" data-i18n="repSamplePhotoBtn">🧪 Attach Sample Lift Photo</button>
+                </div>
+                <img id="wc-report-photo-preview" alt="Barrier preview" style="display:none; margin-top:8px; max-height:110px; border-radius:6px; border:1px solid #CBD5E1;">
+            </div>
+            <div class="form-group">
+                <label for="wc-report-notes" data-i18n="repNotesLbl">Additional Notes</label>
+                <textarea id="wc-report-notes" rows="2" style="width:100%; padding:8px; border:1px solid #CBD5E1; border-radius:6px;" data-i18n-placeholder="repNotesPh" placeholder="e.g. Lift doors jammed on Ground Floor"></textarea>
+            </div>
+            <div id="wc-report-error" style="color:#DC2626; font-size:0.78rem; font-weight:600; margin-bottom:8px;"></div>
+            <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+                <button type="button" id="btn-wc-report-cancel" class="btn btn-outline" data-i18n="repCancelBtn">Cancel</button>
+                <button type="button" id="btn-wc-report-submit" class="btn btn-primary" data-i18n="repSubmitBtn">📤 Submit Report &amp; Reroute</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== R5: FIRST-RUN 5-STEP REPLAYABLE ONBOARDING ===== -->
+    <div id="onboarding-overlay" class="safety-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ob-step-title">
+        <div class="ar-modal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span id="ob-step-counter" style="font-size:0.74rem; font-weight:800; color:#2563EB; text-transform:uppercase;">Step 1 / 5</span>
+                <button type="button" id="btn-ob-speak" class="step-speak-btn" data-i18n="obSpeakStep">🔊 Read Aloud</button>
+            </div>
+            <h2 id="ob-step-title" style="font-size:1.08rem; margin-bottom:8px; color:#0F172A;"></h2>
+            <p id="ob-step-body" style="font-size:0.86rem; color:#334155; line-height:1.5; min-height:68px;"></p>
+            <div class="ob-dots" id="ob-dots"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:14px;">
+                <button type="button" id="btn-ob-skip" class="btn btn-outline" data-i18n="obSkip">Skip</button>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" id="btn-ob-prev" class="btn btn-outline" data-i18n="obPrev">← Back</button>
+                    <button type="button" id="btn-ob-next" class="btn btn-primary" data-i18n="obNext">Next →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="shared-campus.js?v=20261220a"></script>
+    <script src="i18n.js?v=20261220a"></script>
+    <script src="user.js?v=20261220a"></script>
+</body>
+</html>

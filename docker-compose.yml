@@ -1,0 +1,16 @@
+services:
+  accessroute:
+    build: .
+    container_name: accessroute-campus
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      - ACCESSROUTE_HOST=0.0.0.0
+      - ACCESSROUTE_PORT=8080
+      - ACCESSROUTE_DB_PATH=/app/data/accessroute.db
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/uploads
+    restart: unless-stopped

@@ -1,0 +1,13 @@
+[run]
+source =
+    auth
+    db
+    server
+    audit_pdf
+omit =
+    tests/*
+    perf_benchmark.py
+
+[report]
+show_missing = True
+precision = 1

@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AccessRoute — Accessible Campus Navigation</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="style.css?v=20261220f">
+</head>
+<body data-power-entry="true">
+    <header class="mobile-admin-bar" aria-label="Mobile Navigation Bar">
+        <button type="button" class="btn-mobile-menu" id="btn-mobile-menu" aria-label="Open menu" data-i18n="btnMenu">☰ Menu</button>
+        <strong class="mobile-admin-title">♿ <span data-i18n="appTitle">AccessRoute</span></strong>
+    </header>
+    <div class="sidebar-backdrop hidden" id="sidebar-backdrop"></div>
+
+    <!-- ===== SIDEBAR ===== -->
+    <nav class="sidebar" id="admin-sidebar" aria-label="Primary Sidebar Navigation">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <span class="logo-icon">♿</span>
+                <div>
+                    <h1 data-i18n="appTitle">AccessRoute</h1>
+                    <span class="logo-sub" data-i18n="admBrandSub">Staff &amp; Admin Console</span>
+                </div>
+            </div>
+            <div class="adm-sidebar-tools">
+                <div class="lang-switch-bar" role="group" aria-label="Language switcher">
+                    <button type="button" class="lang-btn active" data-lang="en">EN</button>
+                    <button type="button" class="lang-btn" data-lang="te">తెలుగు</button>
+                    <button type="button" class="lang-btn" data-lang="hi">हिन्दी</button>
+                </div>
+                <div class="adm-map-tools-row">
+                    <button type="button" id="btn-quick-map-editor" class="adm-map-icon-btn" title="Edit active map (Password / Security Key required)" aria-label="Edit Map">
+                        🗺️ <span>Edit Map</span>
+                    </button>
+                    <button type="button" id="btn-quick-add-map" class="adm-map-icon-btn adm-add-map-btn" title="Add a new campus map (Password / Security Key required)" aria-label="Add Map">
+                        ➕ <span>Add Map</span>
+                    </button>
+                </div>
+                <button type="button" id="btn-map-auth-status" class="adm-map-lock-btn" title="Sign in as Admin/Staff or enter Map Security Key">
+                    🔒 <span>Admin / Staff Sign In</span>
+                </button>
+                <button type="button" id="btn-sidebar-change-pw" class="adm-map-pw-btn hidden" title="Change Admin password (requires Admin login)">
+                    🔑 <span>Change Admin Password</span>
+                </button>
+            </div>
+        </div>
+
+        <ul class="nav-items">
+            <li class="nav-item active" data-screen="dashboard">
+                <span class="nav-icon">📊</span>
+                <span class="nav-text" data-i18n="admNavDash">Dashboard</span>
+            </li>
+            <li class="nav-item" data-screen="route-planner">
+                <span class="nav-icon">🧭</span>
+                <span class="nav-text" data-i18n="admNavPlanner">Route Planner</span>
+            </li>
+            <li class="nav-item" data-screen="map-editor">
+                <span class="nav-icon">🗺️</span>
+                <span class="nav-text">Map Editor</span>
+            </li>
+            <li class="nav-item" data-screen="report-barrier">
+                <span class="nav-icon">🚧</span>
+                <span class="nav-text" data-i18n="admNavReport">Report Barrier</span>
+            </li>
+            <li class="nav-item" data-screen="infrastructure">
+                <span class="nav-icon">🏗️</span>
+                <span class="nav-text" data-i18n="admNavInfraPlain">Infrastructure</span>
+            </li>
+            <li class="nav-item" data-screen="building-audit">
+                <span class="nav-icon">🏛️</span>
+                <span class="nav-text" data-i18n="admNavInfra">5 Buildings &amp; Audit</span>
+            </li>
+            <li class="nav-item" data-screen="obstacle-intelligence">
+                <span class="nav-icon">🧠</span>
+                <span class="nav-text" data-i18n="admNavIntel">Obstacle &amp; Staff Queue</span>
+                <span class="nav-badge hidden" id="nav-pending-badge">0</span>
+            </li>
+            <li class="nav-item" data-screen="analytics">
+                <span class="nav-icon">📈</span>
+                <span class="nav-text" data-i18n="admNavAnalytics">Usage Analytics</span>
+            </li>
+            <li class="nav-item" data-screen="security-audit">
+                <span class="nav-icon">🛡️</span>
+                <span class="nav-text" data-i18n="admNavSecurity">Admin Audit Log</span>
+            </li>
+            <li class="nav-item" style="margin-top:8px; background: rgba(37,99,235,0.18); border: 1px solid rgba(37,99,235,0.35);">
+                <a href="user.html" style="color:#60A5FA; text-decoration:none; display:flex; align-items:center; gap:10px; width:100%;">
+                    <span class="nav-icon">♿</span>
+                    <span class="nav-text" style="font-weight:700;" data-i18n="admNavWcLink">Wheelchair User ↗</span>
+                </a>
+            </li>
+            <li class="nav-item" style="margin-top:4px; background: rgba(124,58,237,0.22); border: 1px solid rgba(139,92,246,0.45);">
+                <a href="visionroute.html" style="color:#DDD6FE; text-decoration:none; display:flex; align-items:center; gap:10px; width:100%;">
+                    <span class="nav-icon">👁️</span>
+                    <span class="nav-text" style="font-weight:700;" data-i18n="admNavBlindLink">Blind Navigation ↗</span>
+                </a>
+            </li>
+            <li class="nav-item nav-qr-link" style="margin-top:4px; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.35);">
+                <a href="qr.html" style="color:#6EE7B7; text-decoration:none; display:flex; align-items:center; gap:10px; width:100%;">
+                    <span class="nav-icon">📱</span>
+                    <span class="nav-text" style="font-weight:700;" data-i18n="admNavQrLink">Mobile QR Code ↗</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-section">
+            <h4 class="sidebar-heading" data-i18n="admDemoTitle">🎯 Live Demo Scenarios</h4>
+            <button class="demo-btn demo-normal" id="demo-scenario-1">
+                <span class="demo-num">1</span>
+                <div>
+                    <strong data-i18n="admDemo1Title">Normal Conditions</strong>
+                    <small data-i18n="admDemo1Sub">All facilities operational</small>
+                </div>
+            </button>
+            <button class="demo-btn demo-lift" id="demo-scenario-2">
+                <span class="demo-num">2</span>
+                <div>
+                    <strong data-i18n="admDemo2Title">Lift Failure</strong>
+                    <small data-i18n="admDemo2Sub">Auto-reroute via ramp</small>
+                </div>
+            </button>
+            <button class="demo-btn demo-blocked" id="demo-scenario-3">
+                <span class="demo-num">3</span>
+                <div>
+                    <strong data-i18n="admDemo3Title">All Routes Blocked</strong>
+                    <small data-i18n="admDemo3Sub">Safety warning triggered</small>
+                </div>
+            </button>
+        </div>
+
+        <div class="sidebar-section sidebar-quick-stats">
+            <h4 class="sidebar-heading" data-i18n="admQuickStatus">Quick Status</h4>
+            <div class="quick-stat">
+                <span class="qs-dot qs-green" id="qs-dot-barriers"></span>
+                <span><span data-i18n="admActiveBarriersLbl">Active Barriers:</span> <strong id="qs-barriers">0</strong></span>
+            </div>
+            <div class="quick-stat">
+                <span class="qs-dot qs-green" id="qs-dot-facilities"></span>
+                <span><span data-i18n="admFacilitiesOkLbl">Facilities OK:</span> <strong id="qs-facilities">6/6</strong></span>
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            <span class="sidebar-badge" data-i18n="badgeAiBharat">AI for Bharat</span>
+            <span class="sidebar-badge" data-i18n="badgeSmartInfra">Smart Infrastructure</span>
+        </div>
+    </nav>
+
+    <!-- ===== TOAST NOTIFICATIONS ===== -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content">
+
+        <!-- ==================== SCREEN 1: DASHBOARD ==================== -->
+        <div id="screen-dashboard" class="screen active">
+            <header class="screen-header">
+                <div>
+                    <h2 data-i18n="admDashTitle">Campus Accessibility Dashboard</h2>
+                    <p class="screen-subtitle" data-i18n="admDashSub">Real-time 5-building campus overview, WebSocket barrier alerts &amp; Sugamya Bharat scores</p>
+                </div>
+                <div class="header-actions">
+                    <span class="live-indicator" id="ws-live-pill"><span class="live-dot"></span> <span data-i18n="admLiveWs">Live WS</span></span>
+                    <span class="timestamp" id="dash-timestamp"></span>
+                </div>
+            </header>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card stat-primary">
+                    <div class="stat-icon">📍</div>
+                    <div class="stat-body">
+                        <span class="stat-value" id="stat-nodes">34</span>
+                        <span class="stat-label" data-i18n="admStatLocations">Mapped Locations</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-info">
+                    <div class="stat-icon">🔗</div>
+                    <div class="stat-body">
+                        <span class="stat-value" id="stat-edges">39</span>
+                        <span class="stat-label" data-i18n="admStatSegments">Path Segments</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-success" id="stat-card-barriers">
+                    <div class="stat-icon">🚧</div>
+                    <div class="stat-body">
+                        <span class="stat-value" id="stat-barriers">0</span>
+                        <span class="stat-label" data-i18n="admStatBarriers">Active Barriers</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-purple">
+                    <div class="stat-icon">🏛️</div>
+                    <div class="stat-body">
+                        <span class="stat-value" id="stat-buildings">5</span>
+                        <span class="stat-label"><span data-i18n="admStatBuildings">Buildings Mapped</span> (<span id="stat-avg-audit">--%</span>)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Staff WebSocket Notifications -->
+            <section class="dash-section">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+                    <h3 data-i18n="admStaffInboxTitle">🔔 Real-Time Staff Barrier Notifications (WebSocket)</h3>
+                    <button type="button" class="btn btn-outline" id="btn-export-pdf-dash" style="padding:6px 12px; font-size:0.78rem;" data-i18n="admExportPdfShort">📄 Export Audit PDF</button>
+                </div>
+                <div id="dash-staff-notifs" class="recent-reports">
+                    <p class="empty-state" data-i18n="admNotifNone">No barrier staff notifications yet. WebSocket listener is active.</p>
+                </div>
+            </section>
+
+            <!-- Facility Status Cards -->
+            <section class="dash-section">
+                <h3 data-i18n="admFacStatusTitle">🏗️ Facility Status</h3>
+                <div class="facility-cards" id="dash-facility-cards">
+                    <!-- Rendered by JS -->
+                </div>
+            </section>
+
+            <!-- Recent Reports -->
+            <section class="dash-section">
+                <h3 data-i18n="admRecentReportsTitle">📋 Recent Barrier Reports</h3>
+                <div id="dash-recent-reports" class="recent-reports">
+                    <p class="empty-state" data-i18n="admNoReports">No barrier reports. All facilities operational. ✅</p>
+                </div>
+            </section>
+
+            <!-- Navigation Modules Launcher -->
+            <section class="dash-section">
+                <h3 data-i18n="admNavModulesTitle">🧭 Navigation Modules</h3>
+                <div class="module-launch-grid">
+                    <a href="user.html" class="module-card module-wheelchair">
+                        <span class="module-icon">♿</span>
+                        <div>
+                            <strong data-i18n="resWcTitle">Wheelchair Navigation</strong>
+                            <small data-i18n="resWcDesc">Step-free routing, slope &amp; door width filtering, barrier rerouting</small>
+                        </div>
+                        <span class="module-arrow" data-i18n="openArrow">Open ↗</span>
+                    </a>
+                    <a href="visionroute.html" class="module-card module-blind" id="dash-open-blind-nav">
+                        <span class="module-icon">👁️</span>
+                        <div>
+                            <strong data-i18n="resBlindTitle">Blind Navigation (VisionRoute)</strong>
+                            <small data-i18n="resBlindDesc">AI smartphone camera hazard detection, voice guidance &amp; obstacle reporting</small>
+                        </div>
+                        <span class="module-arrow" data-i18n="openArrow">Open ↗</span>
+                    </a>
+                    <button type="button" class="module-card module-intel" id="dash-open-intel" style="text-align:left; cursor:pointer; font-family:var(--font);">
+                        <span class="module-icon">🧠</span>
+                        <div>
+                            <strong data-i18n="admIntelCardTitle">Live Obstacle Intelligence</strong>
+                            <small><span id="dash-pending-summary">0 pending</span> · <span data-i18n="admIntelCardSub">AI detections &amp; user reports awaiting verification</span></small>
+                        </div>
+                        <span class="module-arrow" data-i18n="reviewArrow">Review →</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Campus Info -->
+            <section class="dash-section">
+                <h3 data-i18n="admAboutTitle">ℹ️ About This Prototype</h3>
+                <div class="info-card">
+                    <p data-i18n-html="admAboutHtml"><strong>AccessRoute</strong> is a smart campus navigation system that helps wheelchair users find accessible routes based on their individual requirements and live infrastructure conditions.</p>
+                    <div class="info-features">
+                        <div class="info-feature"><span>✅</span> <span data-i18n="admFeat1">Accessible navigation</span></div>
+                        <div class="info-feature"><span>✅</span> <span data-i18n="admFeat2">Live barrier reporting</span></div>
+                        <div class="info-feature"><span>✅</span> <span data-i18n="admFeat3">Dynamic rerouting</span></div>
+                        <div class="info-feature"><span>✅</span> <span data-i18n="admFeat4">User preferences</span></div>
+                        <div class="info-feature"><span>✅</span> <span data-i18n="admFeat5">Report verification</span></div>
+                        <div class="info-feature"><span>✅</span> <span data-i18n="admFeat6">No-safe-route warning</span></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ==================== MAP EDITOR SCREEN ==================== -->
+        <div id="screen-map-editor" class="screen">
+            <header class="screen-header">
+                <div>
+                    <h2>🗺️ Campus Map Editor</h2>
+                    <p class="screen-subtitle">Switch maps, click to place landmarks, drag icons to move them, or add ramps, lifts, and custom distances.</p>
+                </div>
+                <div class="header-actions" style="flex-wrap:wrap; gap:8px;">
+                    <span class="badge badge-info" id="ed-lock-pill">🔒 Locked</span>
+                    <button type="button" class="btn btn-outline hidden" id="btn-ed-change-pw" title="Change Admin password">🔑 Change Password</button>
+                    <label for="ed-map-select" style="font-size:0.78rem; font-weight:700; align-self:center;">Active Map:</label>
+                    <select id="ed-map-select" aria-label="Select campus map" style="padding:6px 10px; border:1px solid var(--border); border-radius:6px; font-size:0.82rem;"></select>
+                    <button type="button" class="btn btn-outline" id="btn-ed-switch-map">🔄 Switch</button>
+                    <button type="button" class="btn btn-primary" id="btn-ed-open-add-map">➕ Add Map</button>
+                    <button type="button" class="btn btn-outline" id="btn-ed-delete-map" title="Delete selected map">🗑️ Delete Map</button>
+                    <button type="button" class="btn btn-outline" id="btn-ed-refresh">↻ Refresh</button>
+                </div>
+            </header>
+
+            <div class="planner-layout">
+                <!-- Interactive SVG Canvas -->
+                <div class="map-panel">
+                    <div class="map-toolbar" style="justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                        <div class="floor-tabs" id="ed-floor-tabs">
+                            <button type="button" class="floor-tab active" data-ed-floor="both">Both Floors</button>
+                            <button type="button" class="floor-tab" data-ed-floor="0">Ground Floor</button>
+                            <button type="button" class="floor-tab" data-ed-floor="1">First Floor</button>
+                        </div>
+                        <span class="badge badge-info" id="ed-cursor-coords">Click map to pick X, Y</span>
+                    </div>
+                    <div class="map-container">
+                        <svg id="editor-campus-map" viewBox="0 0 1120 710" xmlns="http://www.w3.org/2000/svg" style="cursor:crosshair;"></svg>
+                    </div>
+                    <div class="map-legend">
+                        <div class="legend-item">💡 Tip: <strong>Click empty space</strong> to set X/Y · <strong>Click a landmark</strong> to edit · <strong>Drag landmark</strong> to move &amp; save</div>
+                    </div>
+                </div>
+
+                <!-- Controls Column -->
+                <div class="controls-panel">
+                    <!-- Quick Landmark Presets -->
+                    <div class="ctrl-section">
+                        <h3>⚡ Quick Landmark Presets</h3>
+                        <div class="ed-preset-grid">
+                            <button type="button" class="ed-preset-btn" data-type="lift" data-emoji="🛗" data-prefix="Lift">🛗 Passenger Lift</button>
+                            <button type="button" class="ed-preset-btn" data-type="ramp" data-emoji="♿" data-prefix="Ramp">♿ Ramp</button>
+                            <button type="button" class="ed-preset-btn" data-type="door" data-emoji="🚪" data-prefix="Door">🚪 Door</button>
+                            <button type="button" class="ed-preset-btn" data-type="room" data-emoji="📚" data-prefix="Room">📚 Room / Lab</button>
+                            <button type="button" class="ed-preset-btn" data-type="facility" data-emoji="☕" data-prefix="Cafe">☕ Facility</button>
+                            <button type="button" class="ed-preset-btn" data-type="entrance" data-emoji="🏥" data-prefix="Health">🏥 Health Bay</button>
+                            <button type="button" class="ed-preset-btn" data-type="kerb" data-emoji="↘️" data-prefix="Kerb">↘️ Kerb Cut</button>
+                            <button type="button" class="ed-preset-btn" data-type="custom" data-emoji="📍" data-prefix="Custom">➕ Custom</button>
+                        </div>
+                    </div>
+
+                    <!-- Add / Edit Landmark Form -->
+                    <div class="ctrl-section">
+                        <h3>📍 Add / Update Landmark</h3>
+                        <div class="form-group">
+                            <label for="ed-node-id">Landmark ID (auto or custom)</label>
+                            <input type="text" id="ed-node-id" placeholder="e.g. new-lift-gf">
+                        </div>
+                        <div class="form-group">
+                            <label for="ed-node-name">Name</label>
+                            <input type="text" id="ed-node-name" placeholder="e.g. Block F Passenger Lift">
+                        </div>
+                        <div class="ed-row-2">
+                            <div class="form-group">
+                                <label for="ed-node-type">Category</label>
+                                <select id="ed-node-type">
+                                    <option value="lift">🛗 Lift</option>
+                                    <option value="ramp">♿ Ramp</option>
+                                    <option value="room">📚 Room / Lab</option>
+                                    <option value="entrance">🏛️ Entrance</option>
+                                    <option value="facility">☕ Facility</option>
+                                    <option value="stairs">🪜 Stairs</option>
+                                    <option value="door">🚪 Door</option>
+                                    <option value="kerb">↘️ Kerb Cut</option>
+                                    <option value="junction">● Junction</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="ed-node-floor">Floor</label>
+                                <select id="ed-node-floor">
+                                    <option value="0">Ground Floor (GF)</option>
+                                    <option value="1">First Floor (1F)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="ed-row-3">
+                            <div class="form-group">
+                                <label for="ed-node-emoji">Icon</label>
+                                <input type="text" id="ed-node-emoji" value="🛗" maxlength="4">
+                            </div>
+                            <div class="form-group">
+                                <label for="ed-node-x">X</label>
+                                <input type="number" id="ed-node-x" value="320" min="20" max="1100">
+                            </div>
+                            <div class="form-group">
+                                <label for="ed-node-y">Y</label>
+                                <input type="number" id="ed-node-y" value="260" min="55" max="685">
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-primary" id="btn-ed-save-node" style="flex:1;">💾 Save Landmark</button>
+                            <button type="button" class="btn btn-outline" id="btn-ed-del-node">🗑️ Delete</button>
+                        </div>
+                    </div>
+
+                    <!-- Add / Edit Path Connection Form -->
+                    <div class="ctrl-section">
+                        <h3>🔗 Add / Update Path &amp; Distance</h3>
+                        <div class="form-group">
+                            <label for="ed-edge-id">Path ID</label>
+                            <input type="text" id="ed-edge-id" placeholder="e.g. e40">
+                        </div>
+                        <div class="ed-row-2">
+                            <div class="form-group">
+                                <label for="ed-edge-from">From</label>
+                                <select id="ed-edge-from"></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="ed-edge-to">To</label>
+                                <select id="ed-edge-to"></select>
+                            </div>
+                        </div>
+                        <div class="ed-row-2">
+                            <div class="form-group">
+                                <label for="ed-edge-type">Path Type</label>
+                                <select id="ed-edge-type">
+                                    <option value="corridor">Corridor</option>
+                                    <option value="path">Outdoor Path</option>
+                                    <option value="ramp">Ramp</option>
+                                    <option value="lift">Passenger Lift</option>
+                                    <option value="kerb">Kerb Cut</option>
+                                    <option value="door">Door</option>
+                                    <option value="stairs">Stairs</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="ed-edge-dist">Distance (m)</label>
+                                <input type="number" id="ed-edge-dist" value="12" min="1" step="0.5">
+                            </div>
+                        </div>
+                        <div class="ed-row-2">
+                            <div class="form-group">
+                                <label for="ed-edge-slope">Slope (%)</label>
+                                <input type="number" id="ed-edge-slope" value="0" min="0" max="30" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label for="ed-edge-width">Width (cm)</label>
+                                <input type="number" id="ed-edge-width" value="150" min="50" max="400" step="5">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="ed-edge-label">Label</label>
+                            <input type="text" id="ed-edge-label" placeholder="e.g. Accessible Ramp (8% slope)">
+                        </div>
+                        <label class="toggle-label" style="margin-bottom:10px;">
+                            <input type="checkbox" id="ed-edge-stepfree" checked>
+                            <span>Step-free (Wheelchair safe)</span>
+                        </label>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-outline" id="btn-ed-auto-dist">📏 Auto Distance</button>
+                            <button type="button" class="btn btn-primary" id="btn-ed-save-edge" style="flex:1;">💾 Save Path</button>
+                            <button type="button" class="btn btn-outline" id="btn-ed-del-edge">🗑️</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SCREEN 2: ROUTE PLANNER ==================== -->
+        <div id="screen-route-planner" class="screen">
+            <header class="screen-header">
+                <div>
+                    <h2 data-i18n="admPlannerTitle">Route Planner</h2>
+                    <p class="screen-subtitle" data-i18n="admPlannerSub">Find the safest accessible route between any two campus locations</p>
+                </div>
+            </header>
+
+            <div class="planner-layout">
+                <!-- Map Panel -->
+                <div class="map-panel">
+                    <div class="map-toolbar">
+                        <div class="floor-tabs">
+                            <button class="floor-tab active" data-floor="both" data-i18n="tabBothFloors">Both Floors</button>
+                            <button class="floor-tab" data-floor="0" data-i18n="tabGroundFloor">Ground Floor</button>
+                            <button class="floor-tab" data-floor="1" data-i18n="tabFirstFloor">First Floor</button>
+                        </div>
+                    </div>
+                    <div class="map-container">
+                        <svg id="campus-map" viewBox="0 0 1120 710" xmlns="http://www.w3.org/2000/svg"></svg>
+                    </div>
+                    <div class="map-legend">
+                        <div class="legend-item"><span class="legend-swatch" style="background:#4A90D9"></span> <span data-i18n="mapLegendCorridor">Corridor</span></div>
+                        <div class="legend-item"><span class="legend-swatch" style="background:#16A34A"></span> <span data-i18n="mapLegendActive">Active Route</span></div>
+                        <div class="legend-item"><span class="legend-swatch" style="background:#E67E22"></span> <span data-i18n="mapLegendRamp">Ramp</span></div>
+                        <div class="legend-item"><span class="legend-swatch" style="background:#3498DB"></span> <span data-i18n="mapLegendLift">Lift</span></div>
+                        <div class="legend-item"><span class="legend-swatch" style="background:#D97706"></span> <span data-i18n="mapLegendKerb">Kerb Cut</span></div>
+                        <div class="legend-item"><span class="legend-swatch" style="background:#E74C3C"></span> <span data-i18n="mapLegendStairs">Stairs</span></div>
+                        <div class="legend-item"><span class="legend-swatch swatch-barrier"></span> <span data-i18n="mapLegendBlocked">Blocked</span></div>
+                    </div>
+                </div>
+
+                <!-- Controls Panel -->
+                <div class="controls-panel">
+                    <!-- Route Selection -->
+                    <div class="ctrl-section">
+                        <h3 data-i18n="admSelectRouteTitle">📍 Select Route</h3>
+                        <div class="form-group">
+                            <label for="source" data-i18n="lblStart">Starting Point</label>
+                            <select id="source"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="destination" data-i18n="lblDest">Destination</label>
+                            <select id="destination"></select>
+                        </div>
+                        <button class="btn btn-swap" id="btn-swap" data-i18n="btnSwap">⇅ Swap</button>
+                    </div>
+
+                    <!-- Accessibility Preferences -->
+                    <div class="ctrl-section">
+                        <h3 data-i18n="admPrefsTitle">⚙️ Accessibility Preferences</h3>
+                        <div class="pref-profiles">
+                            <button class="profile-btn active" data-profile="manual" data-i18n="admProfManual">Manual Wheelchair</button>
+                            <button class="profile-btn" data-profile="std112" data-i18n="admProfStd112">📐 1:12 Std (8.3%)</button>
+                            <button class="profile-btn" data-profile="power" data-i18n="admProfPower">Power Wheelchair</button>
+                            <button class="profile-btn" data-profile="custom" data-i18n="admProfCustom">Custom</button>
+                        </div>
+                        <div class="pref-item">
+                            <label class="toggle-label">
+                                <input type="checkbox" id="chk-step-free" checked>
+                                <span data-i18n="chkStepFree">Step-free access required</span>
+                            </label>
+                        </div>
+                        <div class="pref-item">
+                            <label for="slider-slope" data-i18n="lblMaxSlope">Maximum slope tolerance</label>
+                            <div class="slider-row">
+                                <input type="range" id="slider-slope" aria-label="Maximum slope tolerance" min="0" max="15" value="8.3" step="0.1">
+                                <span class="slider-val" id="val-slope">8.3%</span>
+                            </div>
+                        </div>
+                        <div class="pref-item">
+                            <label for="slider-width" data-i18n="lblMinWidth">Minimum passage width</label>
+                            <div class="slider-row">
+                                <input type="range" id="slider-width" aria-label="Minimum passage width" min="60" max="120" value="75" step="5">
+                                <span class="slider-val" id="val-width">75 cm</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Find Route Button -->
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button class="btn btn-primary btn-block btn-find" id="btn-find-route" style="flex:1;" data-i18n="btnFindRoute">
+                            🔍 Find Accessible Route (A*)
+                        </button>
+                        <button type="button" class="btn btn-outline" id="btn-adm-speak-route" data-i18n="btnSpeakRoute" title="Speak turn-by-turn directions">🔊 Speak</button>
+                    </div>
+
+                    <!-- Route Result -->
+                    <div class="ctrl-section route-result-section" id="route-result-section">
+                        <div id="route-details">
+                            <p class="empty-state" data-i18n="admEmptyRoute">Configure your route above and click "Find Accessible Route".</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SCREEN 3: REPORT BARRIER ==================== -->
+        <div id="screen-report-barrier" class="screen">
+            <header class="screen-header">
+                <div>
+                    <h2 data-i18n="admRepTitle">Report a Barrier</h2>
+                    <p class="screen-subtitle" data-i18n="admRepSub">Report broken lifts, blocked ramps, construction, or other accessibility barriers</p>
+                </div>
+            </header>
+
+            <div class="report-layout">
+                <!-- Report Form -->
+                <div class="report-form-panel">
+                    <div class="form-card">
+                        <h3 data-i18n="admNewRepTitle">📝 New Barrier Report</h3>
+                        <div class="form-group">
+                            <label for="report-target-map" data-i18n="admTargetMapLbl">Target Navigation Map</label>
+                            <select id="report-target-map">
+                                <option value="wheelchair" selected data-i18n="admOptWcMap">♿ Wheelchair Navigator Map (Admin Override)</option>
+                                <option value="blind" data-i18n="admOptBlindMap">👁️ Blind Navigator Map</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="report-facility" data-i18n="admAffFacLbl">Affected Facility</label>
+                            <select id="report-facility"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="report-reason" data-i18n="admRepTypeLbl">Type of Barrier</label>
+                            <select id="report-reason">
+                                <option value="out-of-service">🔧 Out of Service / Broken</option>
+                                <option value="construction">🏗️ Temporary Construction</option>
+                                <option value="blocked">🚫 Physically Blocked / Obstructed</option>
+                                <option value="maintenance">🔨 Under Maintenance</option>
+                                <option value="other">❓ Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="report-reporter" data-i18n="admRepByLbl">Reported By</label>
+                            <input type="text" id="report-reporter" data-i18n-placeholder="admRepByPh" placeholder="e.g., Student, Security, Faculty" value="Campus Admin">
+                        </div>
+                        <div class="form-group">
+                            <label for="report-notes" data-i18n="admRepNotesLbl">Additional Notes</label>
+                            <textarea id="report-notes" rows="3" data-i18n-placeholder="admRepNotesPh" placeholder="e.g., Expected repair time, severity, alternate suggestions..."></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn btn-primary btn-block" id="btn-submit-report" data-i18n="admRepSubmit">🚧 Submit Barrier Report</button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Toggle Panel -->
+                    <div class="form-card">
+                        <h3 data-i18n="admQtTitle">⚡ Quick Toggle Facilities</h3>
+                        <p class="card-desc" data-i18n="admQtSub">Quickly enable/disable facilities for demo purposes.</p>
+                        <div id="quick-toggle-list" class="quick-toggle-list">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Report History -->
+                <div class="report-history-panel">
+                    <div class="form-card">
+                        <h3 data-i18n="admRepHistTitle">📋 Barrier Report History</h3>
+                        <div id="report-history-list" class="report-history-list">
+                            <p class="empty-state" data-i18n="admRepHistEmpty">No barrier reports yet. All facilities are operational.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SCREEN 4: INFRASTRUCTURE ==================== -->
+        <div id="screen-infrastructure" class="screen">
+            <header class="screen-header">
+                <div>
+                    <h2 data-i18n="admInfraTitle">Infrastructure Dashboard</h2>
+                    <p class="screen-subtitle" data-i18n="admInfraSub">Monitor all campus accessibility infrastructure and verification status</p>
+                </div>
+                <div class="header-actions">
+                    <span class="live-indicator"><span class="live-dot"></span> <span data-i18n="admLiveMon">Live Monitoring</span></span>
+                </div>
+            </header>
+
+            <!-- Infrastructure Summary -->
+            <div class="infra-summary">
+                <div class="infra-stat">
+                    <span class="infra-stat-val" id="infra-operational">6</span>
+                    <span class="infra-stat-label" data-i18n="admInfraOp">Operational</span>
+                    <span class="infra-dot qs-green"></span>
+                </div>
+                <div class="infra-stat">
+                    <span class="infra-stat-val" id="infra-blocked">0</span>
+                    <span class="infra-stat-label" data-i18n="admInfraBlk">Blocked</span>
+                    <span class="infra-dot qs-red"></span>
+                </div>
+                <div class="infra-stat">
+                    <span class="infra-stat-val" id="infra-stale">0</span>
+                    <span class="infra-stat-label" data-i18n="admInfraStale">Need Verification</span>
+                    <span class="infra-dot qs-yellow"></span>
+                </div>
+            </div>
+
+            <!-- Infrastructure Table -->
+            <div class="infra-table-wrap">
+                <table class="infra-table">
+                    <thead>
+                        <tr>
+                            <th data-i18n="admThFacility">Facility</th>
+                            <th data-i18n="admThType">Type</th>
+                            <th data-i18n="admThLocation">Location</th>
+                            <th data-i18n="admThStatus">Status</th>
+                            <th data-i18n="admThVerified">Last Verified</th>
+                            <th data-i18n="admThAge">Report Age</th>
+                            <th data-i18n="admThDetails">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="infra-table-body">
+                        <!-- Rendered by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Verification Legend -->
+            <div class="verify-legend">
+                <h4 data-i18n="admVerLegendTitle">Report Verification Status</h4>
+                <div class="verify-items">
+                    <div class="verify-item"><span class="verify-dot vd-fresh"></span> <span data-i18n-html="admVerFreshHtml"><strong>Fresh</strong> — Reported less than 30 minutes ago</span></div>
+                    <div class="verify-item"><span class="verify-dot vd-aging"></span> <span data-i18n-html="admVerAgingHtml"><strong>Aging</strong> — Reported 30 min – 2 hours ago, needs re-check</span></div>
+                    <div class="verify-item"><span class="verify-dot vd-stale"></span> <span data-i18n-html="admVerStaleHtml"><strong>Stale</strong> — Over 2 hours old, verification required</span></div>
+                </div>
+            </div>
+
+            <!-- Full Campus Pathways, Corridors, Doors, Stairs, Ramps & Lifts Maintenance -->
+            <section class="dash-section" style="margin-top:24px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+                    <h3 data-i18n="admAllSegsTitle">🛤️ All Campus Pathways, Doors, Stairs, Ramps, Lifts &amp; Construction Control</h3>
+                    <select id="infra-type-filter" aria-label="Filter infrastructure segment types" style="padding:6px 12px; border:1px solid var(--border); border-radius:6px; font-size:0.82rem;">
+                        <option value="all" data-i18n="admFiltAll">All Segment Types (39)</option>
+                        <option value="path" data-i18n="admFiltPath">Outdoor Pathways</option>
+                        <option value="corridor" data-i18n="admFiltCorridor">Corridors</option>
+                        <option value="door" data-i18n="admFiltDoor">Doors &amp; Entrances</option>
+                        <option value="ramp" data-i18n="admFiltRamp">Ramps</option>
+                        <option value="lift" data-i18n="admFiltLift">Lifts</option>
+                        <option value="kerb" data-i18n="admFiltKerb">Kerb Cuts</option>
+                        <option value="stairs" data-i18n="admFiltStairs">Stairs &amp; Steps</option>
+                    </select>
+                </div>
+                <div class="infra-table-wrap">
+                    <table class="infra-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="admThSegment">Segment</th>
+                                <th data-i18n="admThType">Type</th>
+                                <th data-i18n="admThConnection">Connection</th>
+                                <th data-i18n="admThSpecs">Specs (Dist/Slope/Width)</th>
+                                <th data-i18n="admThStepFree">Step-Free</th>
+                                <th data-i18n="admThOfficialStatus">Official Status</th>
+                                <th data-i18n="admThHazardNote">Hazard / Voice Note</th>
+                                <th data-i18n="admThAdminCtrl">Admin Control</th>
+                            </tr>
+                        </thead>
+                        <tbody id="infra-all-edges-body">
+                            <!-- Rendered by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- ==================== SCREEN 5: LIVE OBSTACLE INTELLIGENCE ==================== -->
+        <div id="screen-obstacle-intelligence" class="screen">
+            <header class="screen-header">
+                <div>
+                    <h2 data-i18n="admIntelTitle">Live Obstacle Intelligence</h2>
+                    <p class="screen-subtitle" data-i18n="admIntelSub">Blind Navigation hazards (Pit, Rock, Floor Fluids) — Admin verification updates Blind Navigator Map only and never mixes into Wheelchair routes</p>
+                </div>
+                <div class="header-actions">
+                    <span class="live-indicator"><span class="live-dot"></span> <span data-i18n="admSqliteSynced">SQLite Synced</span></span>
+                    <button type="button" class="btn btn-outline" id="btn-intel-refresh" style="padding:6px 12px; font-size:0.78rem;" data-i18n="btnRefresh">🔄 Refresh</button>
+                </div>
+            </header>
+
+            <div class="vr-safety-notice" style="margin-bottom:18px;" data-i18n-html="admDualPolicyHtml">
+                <strong>🛡️ Dual-Map Isolation Policy:</strong> Wheelchair Navigator only reroutes when Admin blocks a Wheelchair facility/path in <strong>Report Barrier</strong> or <strong>Infrastructure</strong>. Blind Navigation AI only submits <strong>Pit, Rock, and Floor Fluid</strong> reports (blocking the Blind Navigator map in memory until rejected or resolved, without affecting Wheelchair routes).
+            </div>
+
+            <!-- KPI Strip -->
+            <div class="stats-grid" style="grid-template-columns: repeat(5, 1fr);">
+                <div class="stat-card stat-warning">
+                    <div class="stat-icon">⏳</div>
+                    <div class="stat-body">
+                        <span class="stat-value" id="intel-pending">0</span>
+                        <span class="stat-label" data-i18n="admKpiPending">Pending Verification</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-danger">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-body">
+                        <span class="stat-value" id="intel-verified">0</span>
+                        <span class="stat-label" data-i18n="admKpiVerified">Verified Hazards</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-success">
+                    <div class="stat-icon">✔️</div>
+                    <div class="stat-body">
+                        <span class="stat-value" id="intel-resolved">0</span>
+                        <span class="stat-label" data-i18n="admKpiResolved">Resolved</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-info">
+                    <div class="stat-icon">✖️</div>
+                    <div class="stat-body">
+                        <span class="stat-value" id="intel-rejected">0</span>
+                        <span class="stat-label" data-i18n="admKpiRejected">Rejected</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-purple">
+                    <div class="stat-icon">🆘</div>
+                    <div class="stat-body">
+                        <span class="stat-value" id="intel-assist-open">0</span>
+                        <span class="stat-label" data-i18n="admKpiHelp">Help Requests</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wheelchair Barrier Verification Queue (R2 + R3) -->
+            <section class="dash-section" id="wc-barriers-verify-section">
+                <h3 data-i18n="admWcBarriersQueueTitle">♿ Reported Wheelchair Barriers (Verify / 24h Expiry)</h3>
+                <div id="wc-barriers-verify-list" class="intel-list">
+                    <p class="empty-state" data-i18n="admWcQueueEmpty">No wheelchair barrier reports pending verification.</p>
+                </div>
+            </section>
+
+            <!-- Assistance Alerts from Users -->
+            <section class="dash-section" id="intel-assist-section">
+                <h3 data-i18n="admAssistTitle">🆘 Active Emergency / Assistance Requests</h3>
+                <div id="intel-assistance-list">
+                    <p class="empty-state" data-i18n="admAssistEmpty">No open assistance requests.</p>
+                </div>
+            </section>
+
+            <!-- Filters & Observation Queue / Archive -->
+            <section class="dash-section">
+                <h3 data-i18n="admBlindQueueTitle" style="margin-bottom:10px;">👁️ Blind VisionRoute Obstacle Queue (Isolated Layer)</h3>
+                <div class="intel-toolbar">
+                    <div class="floor-tabs" id="intel-status-tabs">
+                        <button class="floor-tab active" data-intel-status="ALL" data-i18n="admTabAllReports">All Reports</button>
+                        <button class="floor-tab" data-intel-status="Pending Verification" data-i18n="admTabPending">Pending Verification</button>
+                        <button class="floor-tab" data-intel-status="Verified" data-i18n="admTabVerified">Verified</button>
+                        <button class="floor-tab" data-intel-status="Resolved" data-i18n="admTabResolved">Resolved</button>
+                        <button class="floor-tab" data-intel-status="Rejected" data-i18n="admTabRejected">Rejected</button>
+                    </div>
+                    <select id="intel-source-filter" aria-label="Filter observations by source" style="padding:6px 12px; border:1px solid var(--border); border-radius:6px; font-size:0.8rem;">
+                        <option value="ALL" data-i18n="admSrcAll">All Sources (AI &amp; User)</option>
+                        <option value="AI Detection" data-i18n="admSrcAi">🤖 AI Detection Only</option>
+                        <option value="User Report" data-i18n="admSrcUser">🙋 User Report Only</option>
+                    </select>
+                </div>
+
+                <div id="intel-observations-list" class="intel-list">
+                    <p class="empty-state" data-i18n="admObsEmpty">No AI observations or user obstacle reports yet. Use VisionRoute camera or Report Obstacle to submit one.</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- ==================== SCREEN 6: 5-BUILDING SUGAMYA BHARAT AUDIT (R3) ==================== -->
+        <div id="screen-building-audit" class="screen">
+            <header class="screen-header">
+                <div>
+                    <h2 data-i18n="admAuditTitle">10-Item Sugamya Bharat Building Audit</h2>
+                    <p class="screen-subtitle" data-i18n="admAuditSub">Verify accessibility compliance across all 5 surveyed buildings and export formal ReportLab PDF reports</p>
+                </div>
+                <div class="header-actions">
+                    <button type="button" class="btn btn-primary" id="btn-export-pdf" data-i18n="admExportPdf">📄 Download Audit PDF (ReportLab)</button>
+                </div>
+            </header>
+
+            <div class="audit-buildings-grid" id="audit-buildings-grid">
+                <!-- Rendered by JS -->
+            </div>
+
+            <section class="dash-section" style="margin-top:18px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+                    <h3 id="audit-selected-bldg-title" data-i18n="admAuditSelTitle">🏛️ Select a Building Checklist</h3>
+                    <span class="badge badge-info" id="audit-selected-bldg-score">Score: --%</span>
+                </div>
+                <div class="infra-table-wrap">
+                    <table class="infra-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th data-i18n="admThParam">Sugamya Bharat Audit Parameter</th>
+                                <th data-i18n="admThStatus">Status</th>
+                                <th data-i18n="admThInspector">Inspector / Verified At</th>
+                                <th data-i18n="admThUpdateComp">Update Compliance (Staff / Admin)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="audit-checklist-tbody">
+                            <!-- Rendered by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- ==================== SCREEN 7: ROUTE USAGE ANALYTICS (R3) ==================== -->
+        <div id="screen-analytics" class="screen">
+            <header class="screen-header">
+                <div>
+                    <h2 data-i18n="admAnalyticsTitle">Accessible Route Usage Analytics</h2>
+                    <p class="screen-subtitle" data-i18n="admAnalyticsSub">Most-used step-free paths, lift-assisted transfers, mobility profiles, and recurring barrier causes</p>
+                </div>
+                <div class="header-actions">
+                    <button type="button" class="btn btn-outline" id="btn-analytics-refresh" data-i18n="admAnalyticsRefresh">🔄 Refresh Analytics</button>
+                </div>
+            </header>
+
+            <div id="analytics-role-notice" class="vr-safety-notice hidden" style="margin-bottom:16px;"></div>
+
+            <div class="stats-grid" id="analytics-kpis">
+                <div class="stat-card stat-primary"><div class="stat-icon">🧭</div><div class="stat-body"><span class="stat-value" id="ana-total-trips">0</span><span class="stat-label" data-i18n="admAnaTotalTrips">Total Routed Trips</span></div></div>
+                <div class="stat-card stat-info"><div class="stat-icon">📏</div><div class="stat-body"><span class="stat-value" id="ana-avg-dist">0 m</span><span class="stat-label" data-i18n="admAnaAvgDist">Average Route Distance</span></div></div>
+                <div class="stat-card stat-success"><div class="stat-icon">🛗</div><div class="stat-body"><span class="stat-value" id="ana-lift-trips">0</span><span class="stat-label" data-i18n="admAnaLiftTrips">Lift-Assisted Routes</span></div></div>
+                <div class="stat-card stat-purple"><div class="stat-icon">🏛️</div><div class="stat-body"><span class="stat-value" id="ana-avg-score">0%</span><span class="stat-label" data-i18n="admAnaAvgScore">Campus Sugamya Score</span></div></div>
+            </div>
+
+            <div class="analytics-grid">
+                <section class="dash-section">
+                    <h3 data-i18n="admAnaTopPaths">🔥 Most-Used Accessible Paths</h3>
+                    <div id="analytics-top-paths" class="analytics-bars"></div>
+                </section>
+                <section class="dash-section">
+                    <h3 data-i18n="admAnaProfilesBarriers">♿ Usage by Mobility Profile &amp; Barrier Causes</h3>
+                    <div id="analytics-profiles" class="analytics-bars" style="margin-bottom:16px;"></div>
+                    <div id="analytics-barriers" class="analytics-bars"></div>
+                </section>
+            </div>
+        </div>
+
+        <!-- ==================== SCREEN 8: ADMIN SECURITY & AUDIT LOG (R4) ==================== -->
+        <div id="screen-security-audit" class="screen">
+            <header class="screen-header">
+                <div>
+                    <h2 data-i18n="admSecurityTitle">RBAC Security &amp; Action Audit Log (Admin Only)</h2>
+                    <p class="screen-subtitle" data-i18n="admSecuritySub">Immutable trail of logins, barrier reports, verifications, audit edits, and rate-limited requests (IPs masked, passwords bcrypt-hashed)</p>
+                </div>
+                <div class="header-actions">
+                    <button type="button" class="btn btn-outline" id="btn-audit-refresh" data-i18n="admAuditRefresh">🔄 Refresh Logs</button>
+                </div>
+            </header>
+
+            <div id="security-403-banner" class="vr-safety-notice hidden" style="margin-bottom:16px;"></div>
+
+            <div class="audit-filter-row" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; align-items:center;">
+                <label for="audit-role-filter" style="font-size:0.82rem; font-weight:600;" data-i18n="admRoleFilterLbl">Role Filter</label>
+                <select id="audit-role-filter" aria-label="Filter audit logs by role" style="padding:8px 12px; border:1px solid var(--border); border-radius:6px;">
+                    <option value="" data-i18n="admAllRoles">All Roles</option>
+                    <option value="wheelchair_user">wheelchair_user</option>
+                    <option value="facility_staff">facility_staff</option>
+                    <option value="admin">admin</option>
+                    <option value="anonymous">anonymous</option>
+                </select>
+                <label for="audit-action-filter" style="font-size:0.82rem; font-weight:600;" data-i18n="admActionFilterLbl">Action Filter</label>
+                <input type="text" id="audit-action-filter" aria-label="Filter audit logs by action" data-i18n-placeholder="admActionFilterPh" placeholder="Filter action (e.g. AUTH_LOGIN, BARRIER_REPORT)" style="padding:8px 12px; border:1px solid var(--border); border-radius:6px; min-width:220px; max-width:100%;">
+            </div>
+
+            <div class="infra-table-wrap">
+                <table class="infra-table">
+                    <thead>
+                        <tr>
+                            <th data-i18n="admThTime">Timestamp (UTC)</th>
+                            <th data-i18n="admThActor">Actor</th>
+                            <th data-i18n="admThRole">Role</th>
+                            <th data-i18n="admThAction">Action</th>
+                            <th data-i18n="admThTarget">Target</th>
+                            <th data-i18n="admThOutcome">Outcome</th>
+                            <th data-i18n="admThIp">Client IP</th>
+                            <th data-i18n="admThDetails">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="audit-logs-tbody">
+                        <tr><td colspan="8" class="empty-state" data-i18n="admAuditNoRows">No audit records matching filters.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ===== OBSERVATION UPDATE MODAL ===== -->
+    <div id="intel-edit-modal" class="safety-overlay hidden">
+        <div class="safety-modal" style="border-color: var(--primary);">
+            <div class="safety-header" style="background: linear-gradient(180deg, var(--primary-light) 0%, var(--surface) 100%);">
+                <h2 style="color:var(--primary-dark);" data-i18n="admEditModalTitle">✏️ Update Obstacle Information</h2>
+            </div>
+            <div class="safety-body">
+                <input type="hidden" id="edit-obs-id">
+                <div class="form-group">
+                    <label for="edit-obs-type" data-i18n="admEditTypeLbl">Obstacle Category</label>
+                    <select id="edit-obs-type"></select>
+                </div>
+                <div class="form-group">
+                    <label for="edit-obs-segment" data-i18n="admEditSegLbl">Assigned Route Segment</label>
+                    <select id="edit-obs-segment"></select>
+                </div>
+                <div class="form-group">
+                    <label for="edit-obs-location" data-i18n="admEditLocLbl">Location Label</label>
+                    <input type="text" id="edit-obs-location">
+                </div>
+                <div class="form-group">
+                    <label for="edit-obs-desc" data-i18n="admEditDescLbl">Description / Verification Notes</label>
+                    <textarea id="edit-obs-desc" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="safety-footer">
+                <button class="btn btn-outline" id="edit-obs-cancel" data-i18n="repCancelBtn">Cancel</button>
+                <button class="btn btn-primary" id="edit-obs-save" data-i18n="admSaveChanges">💾 Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== IMAGE PREVIEW MODAL ===== -->
+    <div id="intel-image-modal" class="safety-overlay hidden">
+        <div class="safety-modal" style="border-color: var(--sidebar-bg); text-align:center; padding:18px;">
+            <img id="intel-full-img" src="" alt="Full obstacle photo" style="max-width:100%; max-height:70vh; border-radius:8px; margin-bottom:12px;">
+            <div>
+                <button class="btn btn-primary" id="intel-img-close" data-i18n="admCloseImage">Close Image</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SAFETY ALERT OVERLAY (Screen 5) ===== -->
+    <div id="safety-alert-overlay" class="safety-overlay hidden">
+        <div class="safety-modal">
+            <div class="safety-header">
+                <div class="safety-icon-wrap">
+                    <span class="safety-icon-big">⚠️</span>
+                </div>
+                <h2 data-i18n="admSafetyTitle">No Verified Accessible Route Available</h2>
+            </div>
+            <div class="safety-body">
+                <p class="safety-main-msg" data-i18n-html="admSafetyMainHtml">All accessible paths between your selected locations are currently blocked. <strong>AccessRoute will not suggest an unverified or unsafe route.</strong></p>
+
+                <div class="safety-blocked-list">
+                    <h4 data-i18n="admSafetyBlockedTitle">🚧 Currently Blocked Facilities</h4>
+                    <div id="safety-blocked-items">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+
+                <div class="safety-explanation">
+                    <h4 data-i18n="admSafetyWhyTitle">Why can't I use the stairs?</h4>
+                    <p data-i18n-html="admSafetyWhyHtml">Your accessibility preferences require <strong>step-free access</strong>. Stairs do not meet this requirement. AccessRoute prioritises your safety — it will never suggest a path that violates your stated needs.</p>
+                </div>
+
+                <div class="safety-suggestions">
+                    <h4 data-i18n="admSafetyTodoTitle">💡 What you can do</h4>
+                    <ul>
+                        <li data-i18n-html="admSafetyTodo1Html">Contact Facilities Management: <strong>+91-11-XXXX-XXXX</strong></li>
+                        <li data-i18n="admSafetyTodo2">Wait for a blocked facility to be repaired and cleared</li>
+                        <li data-i18n="admSafetyTodo3">Adjust your accessibility preferences if safe to do so</li>
+                        <li data-i18n="admSafetyTodo4">Ask for in-person assistance at the Security Office</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="safety-footer">
+                <button class="btn btn-outline" id="safety-adjust-btn" data-i18n="admSafetyAdjust">⚙️ Adjust Preferences</button>
+                <button class="btn btn-primary" id="safety-close-btn" data-i18n="admSafetyClose">✕ Close Alert</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MAP SECURITY UNLOCK MODAL (Admin/Staff Sign-In OR Security Key + Admin Password Box) ===== -->
+    <div id="map-unlock-modal" class="safety-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="map-unlock-title">
+        <div class="safety-modal map-unlock-dialog">
+            <div class="safety-header" style="background:linear-gradient(180deg, var(--primary-light) 0%, var(--surface) 100%); padding:14px 18px;">
+                <h2 id="map-unlock-title" style="color:var(--primary-dark); font-size:1.12rem;">🔐 Map Security Verification</h2>
+            </div>
+            <div class="safety-body" style="padding:14px 18px;">
+                <div id="map-unlock-auth-section">
+                    <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:10px;">
+                        Editing a map or creating a new map requires an <strong>Admin / Staff Sign-In</strong> or the <strong>Map Security Key</strong>.
+                    </p>
+                    <div class="unlock-tabs" role="tablist">
+                        <button type="button" class="unlock-tab active" data-unlock-tab="login" role="tab" aria-selected="true">👤 Admin / Staff ID</button>
+                        <button type="button" class="unlock-tab" data-unlock-tab="key" role="tab" aria-selected="false">🔑 Security Key</button>
+                    </div>
+                    <form id="map-unlock-login-form" style="margin-top:10px;">
+                        <div class="ed-row-2">
+                            <div class="form-group" style="margin-bottom:8px;">
+                                <label for="unlock-username">Sign-In ID</label>
+                                <input type="text" id="unlock-username" autocomplete="username" placeholder="Admin or Staff ID">
+                            </div>
+                            <div class="form-group" style="margin-bottom:8px;">
+                                <label for="unlock-password">Password</label>
+                                <input type="password" id="unlock-password" autocomplete="current-password" placeholder="Enter password">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">🔓 Sign In &amp; Unlock</button>
+                    </form>
+                    <form id="map-unlock-key-form" class="hidden" style="margin-top:10px;">
+                        <div class="form-group" style="margin-bottom:8px;">
+                            <label for="unlock-security-key">Map Security Key</label>
+                            <input type="password" id="unlock-security-key" autocomplete="off" placeholder="Enter Map Security Key">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">🔑 Verify Key &amp; Unlock</button>
+                    </form>
+                </div>
+
+                <!-- ===== ADMIN PASSWORD SETUP / CHANGE BOX ===== -->
+                <div id="admin-pw-box" class="admin-pw-box">
+                    <!-- First-time Admin setup (shown only when admin has not changed initial password yet & not logged in as admin) -->
+                    <div id="admin-first-time-section" class="hidden">
+                        <div class="admin-pw-box-head admin-pw-head-amber">
+                            <span>🆕 First-Time Admin Setup — Create New Password</span>
+                        </div>
+                        <p class="admin-pw-hint">
+                            First time using Admin? Enter the initial Admin password and create your own permanent password (min 6 chars).
+                        </p>
+                        <form id="admin-first-time-form">
+                            <div class="ed-row-2">
+                                <div class="form-group" style="margin-bottom:7px;">
+                                    <label for="ft-admin-id">Admin ID</label>
+                                    <input type="text" id="ft-admin-id" value="admin" autocomplete="username" required>
+                                </div>
+                                <div class="form-group" style="margin-bottom:7px;">
+                                    <label for="ft-current-password">Initial Password</label>
+                                    <input type="password" id="ft-current-password" autocomplete="current-password" placeholder="Initial password" required>
+                                </div>
+                            </div>
+                            <div class="ed-row-2">
+                                <div class="form-group" style="margin-bottom:7px;">
+                                    <label for="ft-new-password">New Password</label>
+                                    <input type="password" id="ft-new-password" autocomplete="new-password" placeholder="Min 6 characters" minlength="6" required>
+                                </div>
+                                <div class="form-group" style="margin-bottom:7px;">
+                                    <label for="ft-confirm-password">Confirm Password</label>
+                                    <input type="password" id="ft-confirm-password" autocomplete="new-password" placeholder="Re-enter password" minlength="6" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-amber btn-block" id="btn-ft-submit">Set New Admin Password &amp; Unlock</button>
+                        </form>
+                    </div>
+
+                    <!-- Change Admin Password (ONLY accessible when signed in as Admin via password) -->
+                    <div id="admin-change-pw-section" class="hidden">
+                        <div class="admin-pw-box-head admin-pw-head-blue">
+                            <span>🔑 Change Admin Password</span>
+                            <span class="badge" style="background:#DBEAFE; color:#1D4ED8; font-size:0.68rem;">Admin Logged In</span>
+                        </div>
+                        <div id="admin-force-change-banner" class="admin-pw-banner hidden">
+                            First-time Admin login detected — please create a new password now to replace the initial password.
+                        </div>
+                        <form id="admin-change-pw-form">
+                            <div class="form-group" style="margin-bottom:7px;">
+                                <label for="cp-current-password">Current Password</label>
+                                <input type="password" id="cp-current-password" autocomplete="current-password" placeholder="Enter current Admin password" required>
+                            </div>
+                            <div class="ed-row-2">
+                                <div class="form-group" style="margin-bottom:7px;">
+                                    <label for="cp-new-password">New Password</label>
+                                    <input type="password" id="cp-new-password" autocomplete="new-password" placeholder="Min 6 characters" minlength="6" required>
+                                </div>
+                                <div class="form-group" style="margin-bottom:7px;">
+                                    <label for="cp-confirm-password">Confirm New Password</label>
+                                    <input type="password" id="cp-confirm-password" autocomplete="new-password" placeholder="Re-enter new password" minlength="6" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block" id="btn-cp-submit">Update Admin Password</button>
+                        </form>
+                    </div>
+
+                    <!-- Shown after first-time setup is done when user is NOT signed in as Admin -->
+                    <div id="admin-change-locked-note" class="admin-pw-locked-note hidden">
+                        <span>🔒 <strong>Change Admin Password:</strong> Sign in with the Admin ID &amp; password above to unlock password changes.</span>
+                    </div>
+                </div>
+
+                <div id="map-unlock-error" class="auth-error-msg hidden" style="color:#B91C1C; background:#FEF2F2; padding:8px 10px; border-radius:6px; font-size:0.81rem; margin-top:10px;"></div>
+                <div id="map-unlock-success" class="hidden" style="color:#15803D; background:#F0FDF4; border:1px solid #BBF7D0; padding:8px 10px; border-radius:6px; font-size:0.81rem; margin-top:10px;"></div>
+            </div>
+            <div class="safety-footer" style="padding:10px 18px; justify-content:space-between;">
+                <button type="button" class="btn btn-outline hidden" id="map-unlock-signout">🔒 Lock &amp; Sign Out</button>
+                <button type="button" class="btn btn-outline" id="map-unlock-cancel" style="margin-left:auto;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ADD NEW MAP MODAL ===== -->
+    <div id="add-map-modal" class="safety-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="add-map-title">
+        <div class="safety-modal" style="max-width:480px; border-color:#0284C7;">
+            <div class="safety-header" style="background:linear-gradient(180deg, #E0F2FE 0%, var(--surface) 100%);">
+                <h2 id="add-map-title" style="color:#0369A1;">➕ Add New Campus Map</h2>
+            </div>
+            <form id="add-map-form" class="safety-body">
+                <div class="form-group">
+                    <label for="new-map-name">Map Name</label>
+                    <input type="text" id="new-map-name" placeholder="e.g. North Wing Campus" required>
+                </div>
+                <div class="form-group">
+                    <label for="new-map-id">Map ID (auto-generated if empty)</label>
+                    <input type="text" id="new-map-id" placeholder="e.g. north-wing-campus">
+                </div>
+                <div class="form-group">
+                    <label for="new-map-desc">Description</label>
+                    <textarea id="new-map-desc" rows="2" placeholder="Optional notes about buildings, lifts, or ramps..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="new-map-template">Starter Layout</label>
+                    <select id="new-map-template">
+                        <option value="blank">Blank Starter Map (Main Entrance + GF/1F Lift)</option>
+                        <option value="copy">Copy Current Active Map</option>
+                    </select>
+                </div>
+                <label class="toggle-label" style="margin-bottom:8px;">
+                    <input type="checkbox" id="new-map-activate" checked>
+                    <span>Set as active map immediately</span>
+                </label>
+                <div id="add-map-error" class="auth-error-msg hidden" style="color:#B91C1C; background:#FEF2F2; padding:8px 10px; border-radius:6px; font-size:0.82rem; margin-top:6px;"></div>
+                <div class="safety-footer" style="padding:12px 0 0 0; border:none;">
+                    <button type="button" class="btn btn-outline" id="add-map-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="btn-create-map-submit">+ Create Map</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="i18n.js?v=20261220c"></script>
+    <script src="shared-campus.js?v=20261220c"></script>
+    <script src="app.js?v=20261220e"></script>
+</body>
+</html>
